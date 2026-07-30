@@ -31,74 +31,74 @@ import java.util.regex.Pattern;
  */
 public class ConfigurationNode extends org.bukkit.util.config.ConfigurationNode {
 
-	// Regexp credits to _303_ 
-	protected static Pattern escapedSplit = Pattern.compile("(?:(?<=\\.)|(?<=^))(?:(?:\\`?)([^\\`]+)(?:\\`?))(?:(?=\\.)|(?=$))");
+    // Regexp credits to _303_
+    protected static Pattern escapedSplit = Pattern.compile("(?:(?<=\\.)|(?<=^))(?:(?:\\`?)([^\\`]+)(?:\\`?))(?:(?=\\.)|(?=$))");
 
-	public ConfigurationNode() {
-		this(new HashMap<String, Object>());
-	}
+    public ConfigurationNode() {
+        this(new HashMap<String, Object>());
+    }
 
-	public ConfigurationNode(Map<String, Object> root) {
-		super(root);
-	}
+    public ConfigurationNode(Map<String, Object> root) {
+        super(root);
+    }
 
-	public Map<String, Object> getRoot() {
-		return root;
-	}
-	
-	protected String[] splitPath(String path){
-		String[] parts;
-		if (path.contains("`")) {
-			List<String> foundParts = new ArrayList<String>();
-			Matcher matcher = escapedSplit.matcher(path);
-			while (matcher.find()) {
-				foundParts.add(matcher.group(1));
-			}
-			parts = foundParts.toArray(new String[0]);
-		} else {
-			parts = path.split("\\.");
-		}
-		
-		return parts;
-	}
+    public Map<String, Object> getRoot() {
+        return root;
+    }
 
-	@Override
-	public void setProperty(String path, Object value) {
-		if (!path.contains(".")) {
-			root.put(path, value);
-			return;
-		}
-		
-		if(value instanceof ConfigurationNode){
-			value = ((ConfigurationNode)value).root;
-		}
+    protected String[] splitPath(String path) {
+        String[] parts;
+        if (path.contains("`")) {
+            List<String> foundParts = new ArrayList<String>();
+            Matcher matcher = escapedSplit.matcher(path);
+            while (matcher.find()) {
+                foundParts.add(matcher.group(1));
+            }
+            parts = foundParts.toArray(new String[0]);
+        } else {
+            parts = path.split("\\.");
+        }
 
-		String[] parts = this.splitPath(path);
-		
-		Map<String, Object> node = root;
+        return parts;
+    }
 
-		for (int i = 0; i < parts.length; i++) {
-			Object o = node.get(parts[i]);
+    @Override
+    public void setProperty(String path, Object value) {
+        if (!path.contains(".")) {
+            root.put(path, value);
+            return;
+        }
 
-			// Found our target!
-			if (i == parts.length - 1) {
-				node.put(parts[i], value);
-				return;
-			}
+        if (value instanceof ConfigurationNode) {
+            value = ((ConfigurationNode) value).root;
+        }
 
-			if (o == null || !(o instanceof Map)) {
-				// This will override existing configuration data!
-				o = new HashMap<String, Object>();
-				node.put(parts[i], o);
-			}
+        String[] parts = this.splitPath(path);
 
-			node = (Map<String, Object>) o;
-		}
+        Map<String, Object> node = root;
 
-	}
-	
-	@Override
-	public void removeProperty(String path) {
+        for (int i = 0; i < parts.length; i++) {
+            Object o = node.get(parts[i]);
+
+            // Found our target!
+            if (i == parts.length - 1) {
+                node.put(parts[i], value);
+                return;
+            }
+
+            if (o == null || !(o instanceof Map)) {
+                // This will override existing configuration data!
+                o = new HashMap<String, Object>();
+                node.put(parts[i], o);
+            }
+
+            node = (Map<String, Object>) o;
+        }
+
+    }
+
+    @Override
+    public void removeProperty(String path) {
         if (!path.contains(".")) {
             root.remove(path);
             return;
@@ -120,122 +120,122 @@ public class ConfigurationNode extends org.bukkit.util.config.ConfigurationNode 
         }
     }
 
-	@Override
-	public Object getProperty(String path) {
-		if (!path.contains(".")) {
-			Object val = root.get(path);
+    @Override
+    public Object getProperty(String path) {
+        if (!path.contains(".")) {
+            Object val = root.get(path);
 
-			if (val == null) {
-				return null;
-			}
-			return val;
-		}
+            if (val == null) {
+                return null;
+            }
+            return val;
+        }
 
-		String[] parts = this.splitPath(path);
-		
-		Map<String, Object> node = root;
+        String[] parts = this.splitPath(path);
 
-		for (int i = 0; i < parts.length; i++) {
-			Object o = node.get(parts[i]);
+        Map<String, Object> node = root;
 
-			if (o == null) {
-				return null;
-			}
+        for (int i = 0; i < parts.length; i++) {
+            Object o = node.get(parts[i]);
 
-			if (i == parts.length - 1) {
-				return o;
-			}
+            if (o == null) {
+                return null;
+            }
 
-			try {
-				node = (Map<String, Object>) o;
-			} catch (ClassCastException e) {
-				return null;
-			}
-		}
+            if (i == parts.length - 1) {
+                return o;
+            }
 
-		return null;
-	}
+            try {
+                node = (Map<String, Object>) o;
+            } catch (ClassCastException e) {
+                return null;
+            }
+        }
 
-	/**
-	 * Get a list of nodes. Non-valid entries will not be in the list.
-	 * There will be no null slots. If the list is not defined, the
-	 * default will be returned. 'null' can be passed for the default
-	 * and an empty list will be returned instead. The node must be
-	 * an actual node and cannot be just a boolean.
-	 *
-	 * @param path path to node (dot notation)
-	 * @param def default value or null for an empty list as default
-	 * @return list of integers
-	 */
-	public List<ConfigurationNode> getNodesList(String path, List<ConfigurationNode> def) {
-		List<Object> raw = getList(path);
-		if (raw == null) {
-			return def != null ? def : new ArrayList<ConfigurationNode>();
-		}
+        return null;
+    }
 
-		List<ConfigurationNode> list = new ArrayList<ConfigurationNode>();
-		for (Object o : raw) {
-			if (o instanceof ConfigurationNode) {
-				list.add((ConfigurationNode) o);
-			}
-			if (o instanceof Map) {
-				list.add(new ConfigurationNode((Map<String, Object>) o));
-			}
-		}
+    /**
+     * Get a list of nodes. Non-valid entries will not be in the list.
+     * There will be no null slots. If the list is not defined, the
+     * default will be returned. 'null' can be passed for the default
+     * and an empty list will be returned instead. The node must be
+     * an actual node and cannot be just a boolean.
+     *
+     * @param path path to node (dot notation)
+     * @param def default value or null for an empty list as default
+     * @return list of integers
+     */
+    public List<ConfigurationNode> getNodesList(String path, List<ConfigurationNode> def) {
+        List<Object> raw = getList(path);
+        if (raw == null) {
+            return def != null ? def : new ArrayList<ConfigurationNode>();
+        }
 
-		return list;
-	}
+        List<ConfigurationNode> list = new ArrayList<ConfigurationNode>();
+        for (Object o : raw) {
+            if (o instanceof ConfigurationNode) {
+                list.add((ConfigurationNode) o);
+            }
+            if (o instanceof Map) {
+                list.add(new ConfigurationNode((Map<String, Object>) o));
+            }
+        }
 
-	/**
-	 * Get a configuration node at a path. If the node doesn't exist or the
-	 * path does not lead to a node, null will be returned. A node has
-	 * key/value mappings.
-	 *
-	 * @param path path to node (dot notation)
-	 * @return ConfigurationNode or null
-	 */
-	@Override
-	public ConfigurationNode getNode(String path) {
-		Object raw = getProperty(path);
-		if (raw instanceof ConfigurationNode) {
-			return (ConfigurationNode) raw;
-		}
+        return list;
+    }
 
-		if (raw instanceof Map) {
-			return new ConfigurationNode((Map<String, Object>) raw);
-		}
+    /**
+     * Get a configuration node at a path. If the node doesn't exist or the
+     * path does not lead to a node, null will be returned. A node has
+     * key/value mappings.
+     *
+     * @param path path to node (dot notation)
+     * @return ConfigurationNode or null
+     */
+    @Override
+    public ConfigurationNode getNode(String path) {
+        Object raw = getProperty(path);
+        if (raw instanceof ConfigurationNode) {
+            return (ConfigurationNode) raw;
+        }
 
-		return null;
-	}
+        if (raw instanceof Map) {
+            return new ConfigurationNode((Map<String, Object>) raw);
+        }
 
-	/**
-	 * Get a list of nodes at a location. If the map at the particular location
-	 * does not exist or it is not a map, null will be returned.
-	 *
-	 * @param path path to node (dot notation)
-	 * @return map of nodes
-	 */
-	public Map<String, ConfigurationNode> getNodesMap(String path) {
-		Object o = getProperty(path);
-		if (o == null) {
-			return null;
-		}
+        return null;
+    }
 
-		if (o instanceof Map) {
-			Map<String, ConfigurationNode> nodes =
-					new HashMap<String, ConfigurationNode>();
+    /**
+     * Get a list of nodes at a location. If the map at the particular location
+     * does not exist or it is not a map, null will be returned.
+     *
+     * @param path path to node (dot notation)
+     * @return map of nodes
+     */
+    public Map<String, ConfigurationNode> getNodesMap(String path) {
+        Object o = getProperty(path);
+        if (o == null) {
+            return null;
+        }
 
-			for (Map.Entry<String, Object> entry : ((Map<String, Object>) o).entrySet()) {
-				if (entry.getValue() instanceof ConfigurationNode) {
-					nodes.put(entry.getKey(), (ConfigurationNode) entry.getValue());
-				} else if (entry.getValue() instanceof Map) {
-					nodes.put(entry.getKey(), new ConfigurationNode((Map<String, Object>) entry.getValue()));
-				}
-			}
+        if (o instanceof Map) {
+            Map<String, ConfigurationNode> nodes =
+                    new HashMap<String, ConfigurationNode>();
 
-			return nodes;
-		} else {
-			return null;
-		}
-	}
+            for (Map.Entry<String, Object> entry : ((Map<String, Object>) o).entrySet()) {
+                if (entry.getValue() instanceof ConfigurationNode) {
+                    nodes.put(entry.getKey(), (ConfigurationNode) entry.getValue());
+                } else if (entry.getValue() instanceof Map) {
+                    nodes.put(entry.getKey(), new ConfigurationNode((Map<String, Object>) entry.getValue()));
+                }
+            }
+
+            return nodes;
+        } else {
+            return null;
+        }
+    }
 }

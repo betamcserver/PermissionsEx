@@ -18,8 +18,6 @@
  */
 package ru.tehkode.permissions.bukkit.commands;
 
-import java.util.Map;
-import java.util.logging.Logger;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -30,13 +28,16 @@ import ru.tehkode.permissions.bukkit.PermissionsEx;
 import ru.tehkode.permissions.commands.Command;
 import ru.tehkode.permissions.exceptions.RankingException;
 
+import java.util.Map;
+import java.util.logging.Logger;
+
 public class PromotionCommands extends PermissionsCommand {
 
     @Command(name = "pex",
-    syntax = "group <group> rank [rank] [ladder]",
-    description = "Get or set <group> [rank] [ladder]",
-    isPrimary = true,
-    permission = "permissions.groups.rank")
+            syntax = "group <group> rank [rank] [ladder]",
+            description = "Get or set <group> [rank] [ladder]",
+            isPrimary = true,
+            permission = "permissions.groups.rank")
     public void rankGroup(Plugin plugin, CommandSender sender, Map<String, String> args) {
         String groupName = this.autoCompleteGroupName(args.get("group"));
 
@@ -71,9 +72,9 @@ public class PromotionCommands extends PermissionsCommand {
     }
 
     @Command(name = "pex",
-    syntax = "promote <user> [ladder]",
-    description = "Promotes <user> to next group on [ladder]",
-    isPrimary = true)
+            syntax = "promote <user> [ladder]",
+            description = "Promotes <user> to next group on [ladder]",
+            isPrimary = true)
     public void promoteUser(Plugin plugin, CommandSender sender, Map<String, String> args) {
         String userName = this.autoCompletePlayerName(args.get("user"));
         PermissionUser user = PermissionsEx.getPermissionManager().getUser(userName);
@@ -85,19 +86,19 @@ public class PromotionCommands extends PermissionsCommand {
 
         String promoterName = "console";
         String ladder = "default";
-        
-        if(args.containsKey("ladder")){
+
+        if (args.containsKey("ladder")) {
             ladder = args.get("ladder");
         }
-        
+
         PermissionUser promoter = null;
         if (sender instanceof Player) {
             promoter = PermissionsEx.getPermissionManager().getUser(((Player) sender).getName());
-            if(promoter == null || !promoter.has("permissions.user.promote." + ladder, ((Player)sender).getWorld().getName())){
+            if (promoter == null || !promoter.has("permissions.user.promote." + ladder, ((Player) sender).getWorld().getName())) {
                 sender.sendMessage(ChatColor.RED + "You don't have enough permissions to promote on this ladder");
                 return;
             }
-            
+
             promoterName = promoter.getName();
         }
 
@@ -114,9 +115,9 @@ public class PromotionCommands extends PermissionsCommand {
     }
 
     @Command(name = "pex",
-    syntax = "demote <user> [ladder]",
-    description = "Demotes <user> to previous group or [ladder]",
-    isPrimary = true)
+            syntax = "demote <user> [ladder]",
+            description = "Demotes <user> to previous group or [ladder]",
+            isPrimary = true)
     public void demoteUser(Plugin plugin, CommandSender sender, Map<String, String> args) {
         String userName = this.autoCompletePlayerName(args.get("user"));
         PermissionUser user = PermissionsEx.getPermissionManager().getUser(userName);
@@ -128,20 +129,20 @@ public class PromotionCommands extends PermissionsCommand {
 
         String demoterName = "console";
         String ladder = "default";
-        
-        if(args.containsKey("ladder")){
+
+        if (args.containsKey("ladder")) {
             ladder = args.get("ladder");
         }
 
         PermissionUser demoter = null;
         if (sender instanceof Player) {
             demoter = PermissionsEx.getPermissionManager().getUser(((Player) sender).getName());
-            
-            if(demoter == null || !demoter.has("permissions.user.demote." + ladder, ((Player)sender).getWorld().getName())){
+
+            if (demoter == null || !demoter.has("permissions.user.demote." + ladder, ((Player) sender).getWorld().getName())) {
                 sender.sendMessage(ChatColor.RED + "You don't have enough permissions to demote on this ladder");
                 return;
             }
-            
+
             demoterName = demoter.getName();
         }
 
@@ -158,19 +159,19 @@ public class PromotionCommands extends PermissionsCommand {
     }
 
     @Command(name = "promote",
-    syntax = "<user>",
-    description = "Promotes <user> to next group",
-    isPrimary = true,
-    permission = "permissions.user.rank.promote")
+            syntax = "<user>",
+            description = "Promotes <user> to next group",
+            isPrimary = true,
+            permission = "permissions.user.rank.promote")
     public void promoteUserAlias(Plugin plugin, CommandSender sender, Map<String, String> args) {
         this.promoteUser(plugin, sender, args);
     }
 
     @Command(name = "demote",
-    syntax = "<user>",
-    description = "Demotes <user> to previous group",
-    isPrimary = true,
-    permission = "permissions.user.rank.demote")
+            syntax = "<user>",
+            description = "Demotes <user> to previous group",
+            isPrimary = true,
+            permission = "permissions.user.rank.demote")
     public void demoteUserAlias(Plugin plugin, CommandSender sender, Map<String, String> args) {
         this.demoteUser(plugin, sender, args);
     }

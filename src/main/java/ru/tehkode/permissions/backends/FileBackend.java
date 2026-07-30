@@ -18,16 +18,6 @@
  */
 package ru.tehkode.permissions.backends;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.yaml.snakeyaml.DumperOptions;
@@ -38,10 +28,21 @@ import ru.tehkode.permissions.PermissionBackend;
 import ru.tehkode.permissions.PermissionGroup;
 import ru.tehkode.permissions.PermissionManager;
 import ru.tehkode.permissions.PermissionUser;
-import ru.tehkode.permissions.config.Configuration;
-import ru.tehkode.permissions.config.ConfigurationNode;
 import ru.tehkode.permissions.backends.file.FileGroup;
 import ru.tehkode.permissions.backends.file.FileUser;
+import ru.tehkode.permissions.config.Configuration;
+import ru.tehkode.permissions.config.ConfigurationNode;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -66,7 +67,7 @@ public class FileBackend extends PermissionBackend {
             config.save();
         }
 
-        String baseDir = config.getString("permissions.basedir",  "plugins/PermissionsEx");
+        String baseDir = config.getString("permissions.basedir", "plugins/PermissionsEx");
 
         if (baseDir.contains("\\") && !"\\".equals(File.separator)) {
             baseDir = baseDir.replace("\\", File.separator);
@@ -148,7 +149,7 @@ public class FileBackend extends PermissionBackend {
 
         for (Map.Entry<String, ConfigurationNode> entry : groupsMap.entrySet()) {
             Object property = entry.getValue().getProperty(defaultGroupProperty);
-            if(property instanceof Boolean && ((Boolean)property)){
+            if (property instanceof Boolean && ((Boolean) property)) {
                 return this.manager.getGroup(entry.getKey());
             }
         }
@@ -179,7 +180,7 @@ public class FileBackend extends PermissionBackend {
                 entry.getValue().setProperty(defaultGroupProperty, true);
             }
         }
-        
+
         this.permissions.save();
     }
 
@@ -251,7 +252,7 @@ public class FileBackend extends PermissionBackend {
 
         // Users setup
         for (PermissionUser user : this.manager.getUsers()) {
-			ConfigurationNode userNode = new ConfigurationNode();
+            ConfigurationNode userNode = new ConfigurationNode();
             // Inheritance
             if (user.getGroupsNames().length > 0) {
                 userNode.setProperty("group", Arrays.asList(user.getGroupsNames()));
@@ -266,11 +267,13 @@ public class FileBackend extends PermissionBackend {
             if (user.getOwnSuffix() != null && !user.getOwnSuffix().isEmpty()) {
                 userNode.setProperty("suffix", user.getOwnSuffix());
             }
-			
+
             // Permissions
             for (Map.Entry<String, String[]> entry : user.getAllPermissions().entrySet()) {
-				if (entry.getValue().length == 0) continue;
-				
+                if (entry.getValue().length == 0) {
+                    continue;
+                }
+
                 String nodePath = "permissions";
                 if (entry.getKey() != null && !entry.getKey().isEmpty()) {
                     nodePath = "worlds.`" + entry.getKey() + "`." + nodePath;
@@ -281,8 +284,10 @@ public class FileBackend extends PermissionBackend {
 
             // Options
             for (Map.Entry<String, Map<String, String>> entry : user.getAllOptions().entrySet()) {
-				if(entry.getValue().isEmpty()) continue;
-				
+                if (entry.getValue().isEmpty()) {
+                    continue;
+                }
+
                 String nodePath = "options";
                 if (entry.getKey() != null && !entry.getKey().isEmpty()) {
                     nodePath = "worlds.`" + entry.getKey() + "`." + nodePath;
@@ -290,48 +295,56 @@ public class FileBackend extends PermissionBackend {
 
                 userNode.setProperty(nodePath, entry.getValue());
             }
-			
-			// world-specific inheritance
-			for(Map.Entry<String, PermissionGroup[]> entry : user.getAllGroups().entrySet()){		
-				if(entry.getKey() == null) continue;
-				
-				List<String> groups = new ArrayList<String>();
-				for(PermissionGroup group : entry.getValue()){
-					if(group == null){ continue; }
-					
-					groups.add(group.getName());
-				}
-				
-				if(groups.isEmpty()) continue;
-								
-				userNode.setProperty("worlds.`" + entry.getKey() + "`.group", groups);
-			}
-			
-			// world specific stuff
-			for (String worldName : user.getWorlds()){
-				if(worldName == null) continue;
-				
-				String worldPath = "worlds.`" + worldName + "`.";
-				// world-specific prefix
-				String prefix = user.getOwnPrefix(worldName);
-				if(prefix != null && !prefix.isEmpty()){
-					userNode.setProperty(worldPath + "prefix", prefix);
-				}
-				
-				String suffix = user.getOwnSuffix(worldName);
-				if(suffix != null && !suffix.isEmpty()){
-					userNode.setProperty(worldPath + "suffix", suffix);
-				}
-			}
-			
-			root.setProperty("users.`" + user.getName() + "`", userNode);
+
+            // world-specific inheritance
+            for (Map.Entry<String, PermissionGroup[]> entry : user.getAllGroups().entrySet()) {
+                if (entry.getKey() == null) {
+                    continue;
+                }
+
+                List<String> groups = new ArrayList<String>();
+                for (PermissionGroup group : entry.getValue()) {
+                    if (group == null) {
+                        continue;
+                    }
+
+                    groups.add(group.getName());
+                }
+
+                if (groups.isEmpty()) {
+                    continue;
+                }
+
+                userNode.setProperty("worlds.`" + entry.getKey() + "`.group", groups);
+            }
+
+            // world specific stuff
+            for (String worldName : user.getWorlds()) {
+                if (worldName == null) {
+                    continue;
+                }
+
+                String worldPath = "worlds.`" + worldName + "`.";
+                // world-specific prefix
+                String prefix = user.getOwnPrefix(worldName);
+                if (prefix != null && !prefix.isEmpty()) {
+                    userNode.setProperty(worldPath + "prefix", prefix);
+                }
+
+                String suffix = user.getOwnSuffix(worldName);
+                if (suffix != null && !suffix.isEmpty()) {
+                    userNode.setProperty(worldPath + "suffix", suffix);
+                }
+            }
+
+            root.setProperty("users.`" + user.getName() + "`", userNode);
         }
 
-		
+
         // Groups
         for (PermissionGroup group : this.manager.getGroups()) {
-			ConfigurationNode groupNode = new ConfigurationNode();
-			
+            ConfigurationNode groupNode = new ConfigurationNode();
+
             // Inheritance
             if (group.getParentGroupsNames().length > 0) {
                 groupNode.setProperty("inheritance", Arrays.asList(group.getParentGroupsNames()));
@@ -346,11 +359,13 @@ public class FileBackend extends PermissionBackend {
             if (group.getOwnSuffix() != null && !group.getOwnSuffix().isEmpty()) {
                 groupNode.setProperty("suffix", group.getOwnSuffix());
             }
-			
+
             // Permissions
             for (Map.Entry<String, String[]> entry : group.getAllPermissions().entrySet()) {
-				if (entry.getValue().length == 0) continue;
-				
+                if (entry.getValue().length == 0) {
+                    continue;
+                }
+
                 String nodePath = "permissions";
                 if (entry.getKey() != null && !entry.getKey().isEmpty()) {
                     nodePath = "worlds.`" + entry.getKey() + "`." + nodePath;
@@ -361,8 +376,10 @@ public class FileBackend extends PermissionBackend {
 
             // Options
             for (Map.Entry<String, Map<String, String>> entry : group.getAllOptions().entrySet()) {
-				if(entry.getValue().isEmpty()) continue;
-				
+                if (entry.getValue().isEmpty()) {
+                    continue;
+                }
+
                 String nodePath = "options";
                 if (entry.getKey() != null && !entry.getKey().isEmpty()) {
                     nodePath = "worlds.`" + entry.getKey() + "`." + nodePath;
@@ -370,49 +387,57 @@ public class FileBackend extends PermissionBackend {
 
                 groupNode.setProperty(nodePath, entry.getValue());
             }
-			
-			// world-specific inheritance
-			for(Map.Entry<String, PermissionGroup[]> entry : group.getAllParentGroups().entrySet()){
-				if(entry.getKey() == null) continue;
-				
-				List<String> groups = new ArrayList<String>();
-				for(PermissionGroup parentGroup : entry.getValue()){
-					if(parentGroup == null){ continue; }
-					
-					groups.add(parentGroup.getName());
-				}
-				
-				if(groups.isEmpty()) continue;
-				
-				groupNode.setProperty("worlds.`" + entry.getKey() + "`.inheritance", groups);
-			}
-			
-			// world specific stuff
-			for (String worldName : group.getWorlds()){
-				if(worldName == null) continue;
-				
-				String worldPath = "worlds.`" + worldName + "`.";
-				// world-specific prefix
-				String prefix = group.getOwnPrefix(worldName);
-				if(prefix != null && !prefix.isEmpty()){
-					groupNode.setProperty(worldPath + "prefix", prefix);
-				}
-				
-				String suffix = group.getOwnSuffix(worldName);
-				if(suffix != null && !suffix.isEmpty()){
-					groupNode.setProperty(worldPath + "suffix", suffix);
-				}
-				
-				if(group.isDefault(worldName)){
-					groupNode.setProperty(worldPath + "default", true);
-				}
-			}
-			
-			if(group.isDefault(null)){
-				groupNode.setProperty("default", true);
-			}
-			
-			root.setProperty("groups.`" + group.getName() + "`", groupNode);
+
+            // world-specific inheritance
+            for (Map.Entry<String, PermissionGroup[]> entry : group.getAllParentGroups().entrySet()) {
+                if (entry.getKey() == null) {
+                    continue;
+                }
+
+                List<String> groups = new ArrayList<String>();
+                for (PermissionGroup parentGroup : entry.getValue()) {
+                    if (parentGroup == null) {
+                        continue;
+                    }
+
+                    groups.add(parentGroup.getName());
+                }
+
+                if (groups.isEmpty()) {
+                    continue;
+                }
+
+                groupNode.setProperty("worlds.`" + entry.getKey() + "`.inheritance", groups);
+            }
+
+            // world specific stuff
+            for (String worldName : group.getWorlds()) {
+                if (worldName == null) {
+                    continue;
+                }
+
+                String worldPath = "worlds.`" + worldName + "`.";
+                // world-specific prefix
+                String prefix = group.getOwnPrefix(worldName);
+                if (prefix != null && !prefix.isEmpty()) {
+                    groupNode.setProperty(worldPath + "prefix", prefix);
+                }
+
+                String suffix = group.getOwnSuffix(worldName);
+                if (suffix != null && !suffix.isEmpty()) {
+                    groupNode.setProperty(worldPath + "suffix", suffix);
+                }
+
+                if (group.isDefault(worldName)) {
+                    groupNode.setProperty(worldPath + "default", true);
+                }
+            }
+
+            if (group.isDefault(null)) {
+                groupNode.setProperty("default", true);
+            }
+
+            root.setProperty("groups.`" + group.getName() + "`", groupNode);
         }
 
         // World inheritance

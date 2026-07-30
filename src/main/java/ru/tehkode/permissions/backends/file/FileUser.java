@@ -18,13 +18,14 @@
  */
 package ru.tehkode.permissions.backends.file;
 
-import java.util.Arrays;
-import java.util.List;
 import ru.tehkode.permissions.PermissionManager;
 import ru.tehkode.permissions.ProxyPermissionUser;
 import ru.tehkode.permissions.backends.FileBackend;
 import ru.tehkode.permissions.config.ConfigurationNode;
 import ru.tehkode.permissions.events.PermissionEntityEvent;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
  *
@@ -33,25 +34,25 @@ import ru.tehkode.permissions.events.PermissionEntityEvent;
 public class FileUser extends ProxyPermissionUser {
 
     protected ConfigurationNode node;
-	protected FileBackend backend;
-	
-	
+    protected FileBackend backend;
+
+
     public FileUser(String playerName, PermissionManager manager, FileBackend backend) {
         super(new FileEntity(playerName, manager, backend, "users"));
-		
-		this.backend = backend;
 
-        this.node = ((FileEntity)this.backendEntity).getConfigNode();
+        this.backend = backend;
+
+        this.node = ((FileEntity) this.backendEntity).getConfigNode();
     }
 
     @Override
     protected String[] getGroupsNamesImpl(String worldName) {
         String inheritanceNode = "group";
-        
-        if(worldName != null && !worldName.isEmpty()){
+
+        if (worldName != null && !worldName.isEmpty()) {
             inheritanceNode = "worlds.`" + worldName + "`." + inheritanceNode;
         }
-        
+
         Object groups = this.node.getProperty(inheritanceNode);
 
         if (groups instanceof String) { // old style
@@ -80,10 +81,10 @@ public class FileUser extends ProxyPermissionUser {
         if (groups == null) {
             return;
         }
-        
+
         String inheritanceNode = "group";
-        
-        if(worldName != null && !worldName.isEmpty()){
+
+        if (worldName != null && !worldName.isEmpty()) {
             inheritanceNode = "worlds.`" + worldName + "`." + inheritanceNode;
         }
 

@@ -18,17 +18,6 @@
  */
 package ru.tehkode.permissions.backends;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStreamWriter;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.util.config.Configuration;
@@ -41,6 +30,18 @@ import ru.tehkode.permissions.backends.sql.SQLEntity;
 import ru.tehkode.permissions.backends.sql.SQLGroup;
 import ru.tehkode.permissions.backends.sql.SQLUser;
 import ru.tehkode.utils.StringUtils;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStreamWriter;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.logging.Logger;
 
 /**
  *
@@ -235,12 +236,12 @@ public class SQLBackend extends PermissionBackend {
             // Permissions
             for (Map.Entry<String, String[]> entry : user.getAllPermissions().entrySet()) {
                 for (String permission : entry.getValue()) {
-					String world = entry.getKey();
-					
-					if(world == null){
-						world = "";
-					}
-					
+                    String world = entry.getKey();
+
+                    if (world == null) {
+                        world = "";
+                    }
+
                     writer.append("INSERT INTO `permissions` ( `name`, `type`, `permission`, `world`, `value` ) VALUES ('" + user.getName() + "', 1, '" + permission + "', '" + world + "', ''); \n");
                 }
             }
@@ -249,12 +250,12 @@ public class SQLBackend extends PermissionBackend {
             for (Map.Entry<String, Map<String, String>> entry : user.getAllOptions().entrySet()) {
                 for (Map.Entry<String, String> option : entry.getValue().entrySet()) {
                     String value = option.getValue().replace("'", "\\'");
-					String world = entry.getKey();
-					
-					if(world == null){
-						world = "";
-					}
-					
+                    String world = entry.getKey();
+
+                    if (world == null) {
+                        world = "";
+                    }
+
                     writer.append("INSERT INTO `permissions` ( `name`, `type`, `permission`, `world`, `value` ) VALUES ('" + user.getName() + "', 1, '" + option.getKey() + "', '" + world + "', '" + value + "' );\n");
                 }
             }
@@ -275,12 +276,12 @@ public class SQLBackend extends PermissionBackend {
             // Permissions
             for (Map.Entry<String, String[]> entry : group.getAllPermissions().entrySet()) {
                 for (String permission : entry.getValue()) {
-					String world = entry.getKey();
-					
-					if(world == null){
-						world = "";
-					}
-					
+                    String world = entry.getKey();
+
+                    if (world == null) {
+                        world = "";
+                    }
+
                     writer.append("INSERT INTO `permissions` ( `name`, `type`, `permission`, `world`, `value`) VALUES ('" + group.getName() + "', 0, '" + permission + "', '" + world + "', '');\n");
                 }
             }
@@ -289,12 +290,12 @@ public class SQLBackend extends PermissionBackend {
             for (Map.Entry<String, Map<String, String>> entry : group.getAllOptions().entrySet()) {
                 for (Map.Entry<String, String> option : entry.getValue().entrySet()) {
                     String value = option.getValue().replace("'", "\\'");
-					String world = entry.getKey();
-					
-					if(world == null){
-						world = "";
-					}
-					
+                    String world = entry.getKey();
+
+                    if (world == null) {
+                        world = "";
+                    }
+
                     writer.append("INSERT INTO `permissions` ( `name`, `type`, `permission`, `world`, `value` ) VALUES ('" + group.getName() + "', 0, '" + option.getKey() + "', '" + world + "', '" + value + "' );\n");
                 }
             }

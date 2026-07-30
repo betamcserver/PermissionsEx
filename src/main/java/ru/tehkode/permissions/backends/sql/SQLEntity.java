@@ -23,6 +23,9 @@
  */
 package ru.tehkode.permissions.backends.sql;
 
+import ru.tehkode.permissions.PermissionEntity;
+import ru.tehkode.permissions.PermissionManager;
+
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
@@ -31,8 +34,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import ru.tehkode.permissions.PermissionEntity;
-import ru.tehkode.permissions.PermissionManager;
 
 /**
  *
@@ -44,6 +45,7 @@ public class SQLEntity extends PermissionEntity {
 
         GROUP, USER
     }
+
     protected SQLConnection db;
     protected Map<String, List<String>> worldsPermissions = null;
     protected Map<String, Map<String, String>> worldsOptions = null;

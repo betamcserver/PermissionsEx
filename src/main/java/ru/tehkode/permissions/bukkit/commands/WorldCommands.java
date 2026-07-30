@@ -18,9 +18,6 @@
  */
 package ru.tehkode.permissions.bukkit.commands;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.World;
@@ -31,18 +28,22 @@ import ru.tehkode.permissions.bukkit.PermissionsEx;
 import ru.tehkode.permissions.commands.Command;
 import ru.tehkode.utils.StringUtils;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
 public class WorldCommands extends PermissionsCommand {
-    
+
     @Command(name = "pex",
-    syntax = "worlds",
-    description = "Print loaded worlds",
-    isPrimary = true,
-    permission = "permissions.manage.worlds")
+            syntax = "worlds",
+            description = "Print loaded worlds",
+            isPrimary = true,
+            permission = "permissions.manage.worlds")
     public void worldsTree(Plugin plugin, CommandSender sender, Map<String, String> args) {
         List<World> worlds = Bukkit.getServer().getWorlds();
-        
+
         PermissionManager manager = PermissionsEx.getPermissionManager();
-        
+
         sender.sendMessage("Worlds on server: ");
         for (World world : worlds) {
             String[] parentWorlds = manager.getWorldInheritance(world.getName());
@@ -50,15 +51,15 @@ public class WorldCommands extends PermissionsCommand {
             if (parentWorlds.length > 0) {
                 output += ChatColor.GREEN + " [" + ChatColor.WHITE + StringUtils.implode(parentWorlds, ", ") + ChatColor.GREEN + "]";
             }
-            
+
             sender.sendMessage(output);
         }
     }
-    
+
     @Command(name = "pex",
-    syntax = "world <world>",
-    description = "Print <world> inheritance info",
-    permission = "permissions.manage.worlds")
+            syntax = "world <world>",
+            description = "Print <world> inheritance info",
+            permission = "permissions.manage.worlds")
     public void worldPrintInheritance(Plugin plugin, CommandSender sender, Map<String, String> args) {
         String worldName = this.autoCompleteWorldName(args.get("world"));
         PermissionManager manager = PermissionsEx.getPermissionManager();
@@ -66,30 +67,30 @@ public class WorldCommands extends PermissionsCommand {
             sender.sendMessage("Specified world \"" + args.get("world") + "\" not found.");
             return;
         }
-        
+
         String[] parentWorlds = manager.getWorldInheritance(worldName);
-        
+
         sender.sendMessage("World " + worldName + " inherit:");
         if (parentWorlds.length == 0) {
             sender.sendMessage("nothing :3");
             return;
         }
-        
+
         for (String parentWorld : parentWorlds) {
             String[] parents = manager.getWorldInheritance(parentWorld);
             String output = "  " + parentWorld;
             if (parentWorlds.length > 0) {
                 output += ChatColor.GREEN + " [" + ChatColor.WHITE + StringUtils.implode(parentWorlds, ", ") + ChatColor.GREEN + "]";
             }
-            
+
             sender.sendMessage(output);
         }
     }
-    
+
     @Command(name = "pex",
-    syntax = "world <world> inherit <parentWorlds>",
-    description = "Set <parentWorlds> for <world>",
-    permission = "permissions.manage.worlds.inheritance")
+            syntax = "world <world> inherit <parentWorlds>",
+            description = "Set <parentWorlds> for <world>",
+            permission = "permissions.manage.worlds.inheritance")
     public void worldSetInheritance(Plugin plugin, CommandSender sender, Map<String, String> args) {
         String worldName = this.autoCompleteWorldName(args.get("world"));
         PermissionManager manager = PermissionsEx.getPermissionManager();
@@ -97,7 +98,7 @@ public class WorldCommands extends PermissionsCommand {
             sender.sendMessage("Specified world \"" + args.get("world") + "\" not found.");
             return;
         }
-        
+
         List<String> parents = new ArrayList<String>();
         String parentWorlds = args.get("parentWorlds");
         if (parentWorlds.contains(",")) {
@@ -110,7 +111,7 @@ public class WorldCommands extends PermissionsCommand {
         } else {
             parents.add(parentWorlds.trim());
         }
-        
+
         manager.setWorldInheritance(worldName, parents.toArray(new String[0]));
     }
 }

@@ -18,11 +18,6 @@
  */
 package ru.tehkode.permissions.bukkit;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
@@ -36,14 +31,29 @@ import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import org.bukkit.plugin.*;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginDescriptionFile;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.config.Configuration;
 import org.bukkit.util.config.ConfigurationNode;
-import ru.tehkode.permissions.*;
-import ru.tehkode.permissions.backends.*;
-import ru.tehkode.permissions.bukkit.commands.*;
+import ru.tehkode.permissions.PermissionBackend;
+import ru.tehkode.permissions.PermissionManager;
+import ru.tehkode.permissions.PermissionUser;
+import ru.tehkode.permissions.backends.FileBackend;
+import ru.tehkode.permissions.backends.SQLBackend;
+import ru.tehkode.permissions.bukkit.commands.GroupCommands;
+import ru.tehkode.permissions.bukkit.commands.PromotionCommands;
+import ru.tehkode.permissions.bukkit.commands.UserCommands;
+import ru.tehkode.permissions.bukkit.commands.UtilityCommands;
+import ru.tehkode.permissions.bukkit.commands.WorldCommands;
 import ru.tehkode.permissions.commands.CommandsManager;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  *
@@ -102,7 +112,7 @@ public class PermissionsEx extends JavaPlugin {
         }
 
         this.superms = new BukkitPermissions(this, dinnerpermsConfig);
-        
+
         this.superms.updateAllPlayers();
 
         this.config.save();
@@ -166,7 +176,7 @@ public class PermissionsEx extends JavaPlugin {
     public org.bukkit.util.config.Configuration getConfiguration() {
         return this.config;
     }
-    
+
     protected final Configuration loadConfig(String name) {
         File dataFolder = getDataFolder();
 

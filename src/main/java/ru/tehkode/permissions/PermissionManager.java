@@ -18,17 +18,18 @@
  */
 package ru.tehkode.permissions;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Timer;
-import java.util.TimerTask;
-import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.util.config.Configuration;
 import ru.tehkode.permissions.events.PermissionEntityEvent;
 import ru.tehkode.permissions.events.PermissionEvent;
 import ru.tehkode.permissions.events.PermissionSystemEvent;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Timer;
+import java.util.TimerTask;
+import java.util.logging.Logger;
 
 /**
  *
@@ -44,10 +45,10 @@ public class PermissionManager {
     protected PermissionBackend backend = null;
     protected Configuration config;
     protected Timer timer = new Timer("PermissionsCleaner");
-    
+
     protected boolean debugMode = false;
     protected boolean allowOps = false;
-    
+
     public PermissionManager(Configuration config) {
         this.config = config;
         this.initBackend();
@@ -58,7 +59,7 @@ public class PermissionManager {
 
     /**
      * Check if specified player has specified permission
-     * 
+     *
      * @param player player object
      * @param permission permission string to check against
      * @return true on success false otherwise
@@ -69,7 +70,7 @@ public class PermissionManager {
 
     /**
      * Check if player has specified permission in world
-     * 
+     *
      * @param player player object
      * @param permission permission as string to check against
      * @param world world's name as string
@@ -81,7 +82,7 @@ public class PermissionManager {
 
     /**
      * Check if player with name has permission in world
-     * 
+     *
      * @param player player object
      * @param permission permission as string to check against
      * @param world world's name as string
@@ -99,7 +100,7 @@ public class PermissionManager {
 
     /**
      * Return user's object
-     * 
+     *
      * @param username get PermissionUser with given name
      * @return PermissionUser instance
      */
@@ -113,7 +114,7 @@ public class PermissionManager {
         if (user == null) {
             user = this.backend.getUser(username);
             if (user != null) {
-				user.initialize();
+                user.initialize();
                 this.users.put(username.toLowerCase(), user);
             }
         }
@@ -123,7 +124,7 @@ public class PermissionManager {
 
     /**
      * Return object of specified player
-     * 
+     *
      * @param player player object
      * @return PermissionUser instance
      */
@@ -133,7 +134,7 @@ public class PermissionManager {
 
     /**
      * Return all registered user objects
-     * 
+     *
      * @return PermissionUser array
      */
     public PermissionUser[] getUsers() {
@@ -142,7 +143,7 @@ public class PermissionManager {
 
     /**
      * Return all users in group
-     * 
+     *
      * @param groupName group's name
      * @return PermissionUser array
      */
@@ -155,8 +156,8 @@ public class PermissionManager {
     }
 
     /**
-     * Return all users in group and descendant groups 
-     * 
+     * Return all users in group and descendant groups
+     *
      * @param groupName group's name
      * @param inheritance true return members of descendant groups of specified group
      * @return PermissionUser array for groupnName
@@ -171,7 +172,7 @@ public class PermissionManager {
 
     /**
      * Reset in-memory object of specified user
-     * 
+     *
      * @param userName user's name
      */
     public void resetUser(String userName) {
@@ -180,7 +181,7 @@ public class PermissionManager {
 
     /**
      * Clear cache for specified user
-     * 
+     *
      * @param userName
      */
     public void clearUserCache(String userName) {
@@ -193,7 +194,7 @@ public class PermissionManager {
 
     /**
      * Clear cache for specified player
-     * 
+     *
      * @param player
      */
     public void clearUserCache(Player player) {
@@ -202,7 +203,7 @@ public class PermissionManager {
 
     /**
      * Return object for specified group
-     * 
+     *
      * @param groupname group's name
      * @return PermissionGroup object
      */
@@ -216,7 +217,7 @@ public class PermissionManager {
         if (group == null) {
             group = this.backend.getGroup(groupname);
             if (group != null) {
-				group.initialize();
+                group.initialize();
                 this.groups.put(groupname.toLowerCase(), group);
             }
         }
@@ -226,7 +227,7 @@ public class PermissionManager {
 
     /**
      * Return all groups
-     * 
+     *
      * @return PermissionGroup array
      */
     public PermissionGroup[] getGroups() {
@@ -235,7 +236,7 @@ public class PermissionManager {
 
     /**
      * Return all child groups of specified group
-     * 
+     *
      * @param groupName group's name
      * @return PermissionGroup array
      */
@@ -249,7 +250,7 @@ public class PermissionManager {
 
     /**
      * Return all descendants or child groups for groupName
-     * 
+     *
      * @param groupName group's name
      * @param inheritance true: only direct child groups would be returned
      * @return PermissionGroup array for specified groupName
@@ -264,7 +265,7 @@ public class PermissionManager {
 
     /**
      * Return default group object
-     * 
+     *
      * @return default group object. null if not specified
      */
     public PermissionGroup getDefaultGroup(String worldName) {
@@ -283,7 +284,7 @@ public class PermissionManager {
 
     private PermissionGroup getDefaultGroup(String worldName, PermissionGroup fallback) {
         PermissionGroup defaultGroup = this.backend.getDefaultGroup(worldName);
-        
+
         if (defaultGroup == null && worldName == null) {
             throw new IllegalStateException("No default group defined. Use \"pex set default group <group> [world]\" to define default group.");
         }
@@ -307,7 +308,7 @@ public class PermissionManager {
 
     /**
      * Set default group to specified group
-     * 
+     *
      * @param group PermissionGroup group object
      */
     public void setDefaultGroup(PermissionGroup group, String worldName) {
@@ -329,7 +330,7 @@ public class PermissionManager {
 
     /**
      * Reset in-memory object for groupName
-     * 
+     *
      * @param groupName group's name
      */
     public void resetGroup(String groupName) {
@@ -338,7 +339,7 @@ public class PermissionManager {
 
     /**
      * Set debug mode
-     * 
+     *
      * @param debug true enables debug mode, false disables
      */
     public void setDebug(boolean debug) {
@@ -348,16 +349,16 @@ public class PermissionManager {
 
     /**
      * Return current state of debug mode
-     * 
+     *
      * @return true debug is enabled, false if disabled
      */
     public boolean isDebug() {
         return this.debugMode;
     }
-   
+
     /**
      * Return groups of specified rank ladder
-     * 
+     *
      * @param ladderName
      * @return Map of ladder, key - rank of group, value - group object. Empty map if ladder does not exist
      */
@@ -379,7 +380,7 @@ public class PermissionManager {
 
     /**
      * Return array of world names who has world inheritance
-     * 
+     *
      * @param world World name
      * @return Array of parent world, if world does not exist return empty array
      */
@@ -388,8 +389,8 @@ public class PermissionManager {
     }
 
     /**
-     * Set world inheritance parents for world 
-     * 
+     * Set world inheritance parents for world
+     *
      * @param world world name which inheritance should be set
      * @param parentWorlds array of parent world names
      */
@@ -400,7 +401,7 @@ public class PermissionManager {
 
     /**
      * Return current backend
-     * 
+     *
      * @return current backend object
      */
     public PermissionBackend getBackend() {
@@ -410,7 +411,7 @@ public class PermissionManager {
     /**
      * Set backend to specified backend.
      * This would also cause backend resetting.
-     * 
+     *
      * @param backendName name of backend to set to
      */
     public void setBackend(String backendName) {
@@ -425,7 +426,7 @@ public class PermissionManager {
 
     /**
      * Register new timer task
-     * 
+     *
      * @param task TimerTask object
      * @param delay delay in seconds
      */

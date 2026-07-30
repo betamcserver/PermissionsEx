@@ -18,13 +18,14 @@
  */
 package ru.tehkode.permissions.backends.file;
 
-import java.util.*;
-
 import ru.tehkode.permissions.PermissionManager;
 import ru.tehkode.permissions.ProxyPermissionGroup;
 import ru.tehkode.permissions.backends.FileBackend;
 import ru.tehkode.permissions.config.ConfigurationNode;
 import ru.tehkode.permissions.events.PermissionEntityEvent;
+
+import java.util.Arrays;
+import java.util.LinkedList;
 
 /**
  *
@@ -36,18 +37,18 @@ public class FileGroup extends ProxyPermissionGroup {
 
     public FileGroup(String name, PermissionManager manager, FileBackend backend) {
         super(new FileEntity(name, manager, backend, "groups"));
-        
-        this.node = ((FileEntity)this.backendEntity).getConfigNode();
+
+        this.node = ((FileEntity) this.backendEntity).getConfigNode();
     }
-    
+
     @Override
     public String[] getParentGroupsNamesImpl(String worldName) {
         String inheritanceNode = "inheritance";
-        
-        if(worldName != null && !worldName.isEmpty()){
+
+        if (worldName != null && !worldName.isEmpty()) {
             inheritanceNode = "worlds.`" + worldName + "`." + inheritanceNode;
         }
-        
+
         return this.node.getStringList(inheritanceNode, new LinkedList<String>()).toArray(new String[0]);
     }
 
@@ -56,18 +57,18 @@ public class FileGroup extends ProxyPermissionGroup {
         if (parentGroups == null) {
             return;
         }
-        
+
         String inheritanceNode = "inheritance";
-        
-        if(worldName != null && !worldName.isEmpty()){
+
+        if (worldName != null && !worldName.isEmpty()) {
             inheritanceNode = "worlds.`" + worldName + "`." + inheritanceNode;
         }
 
         this.node.setProperty(inheritanceNode, Arrays.asList(parentGroups));
 
         this.save();
-        
+
         this.callEvent(PermissionEntityEvent.Action.INHERITANCE_CHANGED);
-    }   
-    
+    }
+
 }

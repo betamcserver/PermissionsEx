@@ -18,6 +18,8 @@
  */
 package ru.tehkode.permissions.backends.sql;
 
+import ru.tehkode.utils.StringUtils;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -31,7 +33,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import ru.tehkode.utils.StringUtils;
 
 /**
  *
@@ -146,12 +147,12 @@ public class SQLConnection {
             throw new RuntimeException(e);
         }
     }
-    
-    public boolean isFieldExists(String tableName, String fieldName){
+
+    public boolean isFieldExists(String tableName, String fieldName) {
         try {
             this.checkConnection();
-            
-            
+
+
             return this.db.getMetaData().getColumns(null, null, this.getAlias(tableName), fieldName).next();
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -183,7 +184,7 @@ public class SQLConnection {
         } else if (alias.equals("postgre")) {
             alias = "org.postgresql.Driver";
         }
-        
+
         return alias;
     }
 
@@ -200,7 +201,7 @@ public class SQLConnection {
         while (match.find()) {
             sql = sql.replace(match.group(0), "`" + this.getAlias(match.group(1)) + "`");
         }
-      
+
         return sql;
     }
 

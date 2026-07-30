@@ -18,12 +18,6 @@
  */
 package ru.tehkode.permissions.bukkit.commands;
 
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.World;
@@ -37,6 +31,13 @@ import ru.tehkode.permissions.bukkit.PermissionsEx;
 import ru.tehkode.permissions.commands.CommandListener;
 import ru.tehkode.permissions.commands.exceptions.AutoCompleteChoicesException;
 import ru.tehkode.utils.StringUtils;
+
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.logging.Logger;
 
 public abstract class PermissionsCommand implements CommandListener {
 
@@ -179,20 +180,20 @@ public abstract class PermissionsCommand implements CommandListener {
 
         return worldName;
     }
-	
-	protected String getSafeWorldName(String worldName, String userName){
-		if (worldName == null) {
-			Player player = Bukkit.getServer().getPlayer(userName);
 
-			if (player != null) {
-				worldName = player.getWorld().getName();
-			} else {
-				worldName = Bukkit.getServer().getWorlds().get(0).getName();
-			}
-		}
-		
-		return worldName;
-	}
+    protected String getSafeWorldName(String worldName, String userName) {
+        if (worldName == null) {
+            Player player = Bukkit.getServer().getPlayer(userName);
+
+            if (player != null) {
+                worldName = player.getWorld().getName();
+            } else {
+                worldName = Bukkit.getServer().getWorlds().get(0).getName();
+            }
+        }
+
+        return worldName;
+    }
 
     protected String autoCompletePermission(PermissionEntity entity, String permission, String worldName) {
         return this.autoCompletePermission(entity, permission, worldName, "permission");

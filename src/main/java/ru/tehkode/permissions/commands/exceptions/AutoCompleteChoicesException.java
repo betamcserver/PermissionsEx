@@ -25,7 +25,7 @@ public class AutoCompleteChoicesException extends RuntimeException {
     protected String[] choices;
     protected String argName;
 
-    public AutoCompleteChoicesException(String[] choices, String argName){
+    public AutoCompleteChoicesException(String[] choices, String argName) {
         super();
         this.choices = choices;
         this.argName = argName;
@@ -35,7 +35,7 @@ public class AutoCompleteChoicesException extends RuntimeException {
         return argName;
     }
 
-    public String[] getChoices(){
+    public String[] getChoices() {
         return this.choices;
     }
 }

@@ -18,8 +18,9 @@
  */
 package ru.tehkode.permissions;
 
-import java.util.Map;
 import ru.tehkode.permissions.events.PermissionEntityEvent;
+
+import java.util.Map;
 
 public abstract class ProxyPermissionUser extends PermissionUser {
 
@@ -35,12 +36,12 @@ public abstract class ProxyPermissionUser extends PermissionUser {
         this.virtual = backendEntity.isVirtual();
 
     }
-	
-	@Override
-	public void initialize() {
-		super.initialize();
-		this.backendEntity.initialize();
-	}	
+
+    @Override
+    public void initialize() {
+        super.initialize();
+        this.backendEntity.initialize();
+    }
 
     @Override
     public String[] getWorlds() {

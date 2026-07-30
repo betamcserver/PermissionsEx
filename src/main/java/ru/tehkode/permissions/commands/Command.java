@@ -34,9 +34,14 @@ import java.lang.annotation.RetentionPolicy;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface Command {
     String name();
+
     String syntax();
+
     String description();
+
     String permission() default "";
+
     String[] permissions() default {};
+
     boolean isPrimary() default false;
 }

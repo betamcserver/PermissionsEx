@@ -18,13 +18,6 @@
  */
 package ru.tehkode.permissions.config;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.util.HashMap;
-import java.util.Map;
 import org.bukkit.util.config.ConfigurationException;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -32,24 +25,32 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 import org.yaml.snakeyaml.reader.UnicodeReader;
 import org.yaml.snakeyaml.representer.Representer;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  *
  * @author code
  */
 public class Configuration extends ConfigurationNode {
-    
+
     protected Yaml yaml;
     protected File file;
-    
+
     public Configuration(File file) {
         super(new HashMap<String, Object>());
-        
+
         DumperOptions options = new DumperOptions();
         options.setIndent(4);
         options.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
-        
+
         yaml = new Yaml(new SafeConstructor(), new ConfigurationRepresenter(), options);
-        
+
         this.file = file;
     }
 
@@ -58,7 +59,7 @@ public class Configuration extends ConfigurationNode {
      */
     public void load() {
         FileInputStream stream = null;
-        
+
         try {
             stream = new FileInputStream(file);
             read(yaml.load(new UnicodeReader(stream)));
@@ -81,16 +82,16 @@ public class Configuration extends ConfigurationNode {
      *
      * @return true if it was successful saved
      */
-    public boolean save() {        
+    public boolean save() {
         FileOutputStream stream = null;
-        
+
         File parent = file.getParentFile();
         if (parent != null) {
             parent.mkdirs();
         }
-        
+
         boolean success = true;
-        
+
         try {
             stream = new FileOutputStream(file);
             yaml.dump(root, new OutputStreamWriter(stream, "UTF-8"));
@@ -106,10 +107,10 @@ public class Configuration extends ConfigurationNode {
                 success = false;
             }
         }
-                
+
         return success;
     }
-    
+
     @SuppressWarnings("unchecked")
     private void read(Object input) throws ConfigurationException {
         try {
@@ -126,12 +127,13 @@ public class Configuration extends ConfigurationNode {
     /**
      * This method returns an empty ConfigurationNode for using as a
      * default in methods that select a node from a node list.
+     *
      * @return empty ConfigurationNode
      */
     public static ConfigurationNode getEmptyNode() {
         return new ConfigurationNode();
     }
-    
+
     protected class ConfigurationRepresenter extends Representer {
 
     }

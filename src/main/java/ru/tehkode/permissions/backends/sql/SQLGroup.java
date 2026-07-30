@@ -44,7 +44,7 @@ public class SQLGroup extends ProxyPermissionGroup {
         }
 
         this.backend.setParents(parentGroups, worldName);
-        
+
         this.callEvent(PermissionEntityEvent.Action.INHERITANCE_CHANGED);
     }
 }
