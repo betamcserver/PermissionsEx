@@ -29,21 +29,21 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
-public class FileEntity extends PermissionEntity {
+public class FileEntity<ID> extends PermissionEntity<ID> {
 
     protected ConfigurationNode node;
     protected FileBackend backend;
     protected String nodePath;
 
-    public FileEntity(String entityName, PermissionManager manager, FileBackend backend, String baseNode) {
-        super(entityName, manager);
+    public FileEntity(ID entityId, PermissionManager manager, FileBackend backend, String baseNode) {
+        super(entityId, manager);
 
         this.backend = backend;
-        this.node = this.getNode(baseNode, this.getName());
+        this.node = this.getNode(baseNode, this.getId());
     }
 
-    protected final ConfigurationNode getNode(String baseNode, String entityName) {
-        this.nodePath = baseNode + ".`" + entityName + "`";
+    protected final ConfigurationNode getNode(String baseNode, ID entityId) {
+        this.nodePath = baseNode + ".`" + entityId + "`";
         ConfigurationNode entityNode = backend.permissions.getNode(this.nodePath);
 
         if (entityNode != null) {
@@ -53,9 +53,9 @@ public class FileEntity extends PermissionEntity {
 
         List<String> entities = backend.permissions.getKeys(baseNode);
         if (entities != null && !entities.isEmpty()) {
+            String idString = String.valueOf(entityId);
             for (String entity : entities) {
-                if (entity.equalsIgnoreCase(entityName)) {
-                    this.setName(entity);
+                if (entity.equalsIgnoreCase(idString)) {
                     this.nodePath = baseNode + ".`" + entity + "`";
                     this.virtual = false;
                     return backend.permissions.getNode(this.nodePath);

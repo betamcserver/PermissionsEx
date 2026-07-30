@@ -18,6 +18,7 @@
  */
 package ru.tehkode.permissions;
 
+import com.projectposeidon.api.PoseidonUUID;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import ru.tehkode.permissions.events.PermissionEntityEvent;
@@ -30,12 +31,13 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  *
  * @author code
  */
-public abstract class PermissionUser extends PermissionEntity {
+public abstract class PermissionUser extends PermissionEntity<UUID> {
 
     protected Map<String, List<PermissionGroup>> cachedGroups = new HashMap<String, List<PermissionGroup>>();
     protected Map<String, String[]> cachedPermissions = new HashMap<String, String[]>();
@@ -44,8 +46,8 @@ public abstract class PermissionUser extends PermissionEntity {
     protected HashMap<String, String> cachedAnwsers = new HashMap<String, String>();
     protected HashMap<String, String> cachedOptions = new HashMap<String, String>();
 
-    public PermissionUser(String playerName, PermissionManager manager) {
-        super(playerName, manager);
+    public PermissionUser(UUID playerUuid, PermissionManager manager) {
+        super(playerUuid, manager);
     }
 
     @Override
@@ -57,6 +59,19 @@ public abstract class PermissionUser extends PermissionEntity {
         }
     }
 
+    @Override
+    public String getName() {
+        String name = getOption("name", null, getCachedName());
+        return name != null ? name : "Unknown User";
+    }
+
+    private String getCachedName() {
+        String cachedName = PoseidonUUID.getPlayerUsernameFromUUID(getId());
+        if (cachedName != null) {
+            setOption("name", cachedName, null);
+        }
+        return cachedName;
+    }
 
     /**
      * Return non-inherited user prefix.
@@ -305,7 +320,7 @@ public abstract class PermissionUser extends PermissionEntity {
         List<String> groups = new LinkedList<String>();
         for (PermissionGroup group : this.getGroups(worldName)) {
             if (group != null) {
-                groups.add(group.getName());
+                groups.add(group.getId());
             }
         }
 
@@ -333,7 +348,7 @@ public abstract class PermissionUser extends PermissionEntity {
         List<String> groups = new LinkedList<String>();
 
         for (PermissionGroup group : parentGroups) {
-            groups.add(group.getName());
+            groups.add(group.getId());
         }
 
         this.setGroups(groups.toArray(new String[0]), worldName);
@@ -378,7 +393,7 @@ public abstract class PermissionUser extends PermissionEntity {
             return;
         }
 
-        this.addGroup(group.getName(), worldName);
+        this.addGroup(group.getId(), worldName);
     }
 
     public void addGroup(PermissionGroup group) {
@@ -420,7 +435,7 @@ public abstract class PermissionUser extends PermissionEntity {
             return;
         }
 
-        this.removeGroup(group.getName(), worldName);
+        this.removeGroup(group.getId(), worldName);
     }
 
     public void removeGroup(PermissionGroup group) {
@@ -813,7 +828,7 @@ public abstract class PermissionUser extends PermissionEntity {
 
     @Override
     public boolean has(String permission) {
-        Player player = Bukkit.getServer().getPlayer(this.getName());
+        Player player = Bukkit.getServer().getPlayer(this.getId());
         if (player != null) {
             return this.has(permission, player.getWorld().getName());
         }
@@ -908,7 +923,7 @@ public abstract class PermissionUser extends PermissionEntity {
     @Override
     public boolean explainExpression(String expression) {
         if (expression == null && this.manager.allowOps) {
-            Player player = Bukkit.getServer().getPlayer(this.getName());
+            Player player = Bukkit.getServer().getPlayer(this.getId());
             if (player != null && player.isOp()) {
                 return true;
             }

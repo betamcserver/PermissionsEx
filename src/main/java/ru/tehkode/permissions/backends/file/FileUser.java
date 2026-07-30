@@ -26,6 +26,7 @@ import ru.tehkode.permissions.events.PermissionEntityEvent;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 /**
  *
@@ -37,12 +38,12 @@ public class FileUser extends ProxyPermissionUser {
     protected FileBackend backend;
 
 
-    public FileUser(String playerName, PermissionManager manager, FileBackend backend) {
-        super(new FileEntity(playerName, manager, backend, "users"));
+    public FileUser(UUID playerUuid, PermissionManager manager, FileBackend backend) {
+        super(new FileEntity<UUID>(playerUuid, manager, backend, "users"));
 
         this.backend = backend;
 
-        this.node = ((FileEntity) this.backendEntity).getConfigNode();
+        this.node = ((FileEntity<?>) this.backendEntity).getConfigNode();
     }
 
     @Override

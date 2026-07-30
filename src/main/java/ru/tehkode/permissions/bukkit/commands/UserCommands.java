@@ -31,6 +31,7 @@ import ru.tehkode.utils.StringUtils;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public class UserCommands extends PermissionsCommand {
 
@@ -255,11 +256,12 @@ public class UserCommands extends PermissionsCommand {
             sender.sendMessage(ChatColor.RED + "User is virtual");
         }
 
+        UUID uuid = user.getId();
         user.remove();
 
-        PermissionsEx.getPermissionManager().resetUser(userName);
+        PermissionsEx.getPermissionManager().resetUser(uuid);
 
-        sender.sendMessage(ChatColor.WHITE + "User \"" + user.getName() + "\" removed!");
+        sender.sendMessage(ChatColor.WHITE + "User \"" + userName + "\" removed!");
     }
 
     @Command(name = "pex",
@@ -281,7 +283,7 @@ public class UserCommands extends PermissionsCommand {
 
         sender.sendMessage(ChatColor.WHITE + "Permission \"" + args.get("permission") + "\" added!");
 
-        this.informPlayer(plugin, userName, "Your permissions have been changed!");
+        this.informPlayer(plugin, user, "Your permissions have been changed!");
     }
 
     @Command(name = "pex",
@@ -305,7 +307,7 @@ public class UserCommands extends PermissionsCommand {
         user.removeTimedPermission(permission, worldName);
 
         sender.sendMessage(ChatColor.WHITE + "Permission \"" + permission + "\" removed!");
-        this.informPlayer(plugin, userName, "Your permissions have been changed!");
+        this.informPlayer(plugin, user, "Your permissions have been changed!");
     }
 
     @Command(name = "pex",
@@ -373,7 +375,7 @@ public class UserCommands extends PermissionsCommand {
         user.addTimedPermission(permission, worldName, lifetime);
 
         sender.sendMessage(ChatColor.WHITE + "Timed permission \"" + permission + "\" added!");
-        this.informPlayer(plugin, userName, "Your permissions have been changed!");
+        this.informPlayer(plugin, user, "Your permissions have been changed!");
 
         logger.info("User " + userName + " get timed permission \"" + args.get("permission") + "\" "
                 + (lifetime > 0 ? "for " + lifetime + " seconds " : " ") + "from " + getSenderName(sender));
@@ -398,7 +400,7 @@ public class UserCommands extends PermissionsCommand {
         user.removeTimedPermission(args.get("permission"), worldName);
 
         sender.sendMessage(ChatColor.WHITE + "Timed permission \"" + permission + "\" removed!");
-        this.informPlayer(plugin, userName, "Your permissions have been changed!");
+        this.informPlayer(plugin, user, "Your permissions have been changed!");
     }
 
     @Command(name = "pex",
@@ -420,7 +422,7 @@ public class UserCommands extends PermissionsCommand {
 
         sender.sendMessage(ChatColor.WHITE + "Option \"" + args.get("option") + "\" set!");
 
-        this.informPlayer(plugin, userName, "Your permissions have been changed!");
+        this.informPlayer(plugin, user, "Your permissions have been changed!");
     }
 
     /**
@@ -443,7 +445,7 @@ public class UserCommands extends PermissionsCommand {
 
         sender.sendMessage("User " + args.get("user") + " @" + worldName + " currently in:");
         for (PermissionGroup group : user.getGroups(worldName)) {
-            sender.sendMessage("  " + group.getName());
+            sender.sendMessage("  " + group.getId());
         }
     }
 
@@ -466,7 +468,7 @@ public class UserCommands extends PermissionsCommand {
         user.addGroup(groupName, worldName);
 
         sender.sendMessage(ChatColor.WHITE + "User added to group \"" + groupName + "\"!");
-        this.informPlayer(plugin, userName, "You are assigned to \"" + groupName + "\" group");
+        this.informPlayer(plugin, user, "You are assigned to \"" + groupName + "\" group");
     }
 
     @Command(name = "pex",
@@ -505,7 +507,7 @@ public class UserCommands extends PermissionsCommand {
 
         sender.sendMessage(ChatColor.WHITE + "User groups set!");
 
-        this.informPlayer(plugin, user.getName(), "You are now only in \"" + groupName + "\" group");
+        this.informPlayer(plugin, user, "You are now only in \"" + groupName + "\" group");
     }
 
     @Command(name = "pex",
@@ -526,7 +528,7 @@ public class UserCommands extends PermissionsCommand {
 
         List<PermissionGroup> groups = new LinkedList<PermissionGroup>();
         for (PermissionGroup group : user.getGroups(worldName)) {
-            if (!group.getName().equalsIgnoreCase(groupName)) {
+            if (!group.getId().equalsIgnoreCase(groupName)) {
                 groups.add(group);
             }
         }
@@ -535,6 +537,6 @@ public class UserCommands extends PermissionsCommand {
 
         sender.sendMessage(ChatColor.WHITE + "User removed from group " + groupName + "!");
 
-        this.informPlayer(plugin, userName, "You were removed from \"" + groupName + "\" group");
+        this.informPlayer(plugin, user, "You were removed from \"" + groupName + "\" group");
     }
 }

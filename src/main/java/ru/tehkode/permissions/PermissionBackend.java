@@ -34,6 +34,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.logging.Logger;
 
 /**
@@ -60,12 +61,12 @@ public abstract class PermissionBackend {
     public abstract void initialize();
 
     /**
-     * Returns new PermissionUser object for specified player name
+     * Returns new PermissionUser object for specified player UUID
      *
-     * @param name Player name
+     * @param uuid Player UUID
      * @return PermissionUser for specified player, or null on error.
      */
-    public abstract PermissionUser getUser(String name);
+    public abstract PermissionUser getUser(UUID uuid);
 
     /**
      * Returns new PermissionGroup object for specified group name

@@ -24,14 +24,12 @@ import java.util.Map;
 
 public abstract class ProxyPermissionGroup extends PermissionGroup {
 
-    protected PermissionEntity backendEntity;
+    protected PermissionEntity<String> backendEntity;
 
-    public ProxyPermissionGroup(PermissionEntity backendEntity) {
-        super(backendEntity.getName(), backendEntity.manager);
+    public ProxyPermissionGroup(PermissionEntity<String> backendEntity) {
+        super(backendEntity.getId(), backendEntity.manager);
 
         this.backendEntity = backendEntity;
-
-        this.setName(backendEntity.getName());
 
         this.virtual = backendEntity.isVirtual();
 

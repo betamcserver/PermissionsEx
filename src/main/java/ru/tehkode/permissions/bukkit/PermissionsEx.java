@@ -52,6 +52,7 @@ import ru.tehkode.permissions.commands.CommandsManager;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -160,6 +161,10 @@ public class PermissionsEx extends JavaPlugin {
         return getPermissionManager().getUser(player);
     }
 
+    public static PermissionUser getUser(UUID uuid) {
+        return getPermissionManager().getUser(uuid);
+    }
+
     public static PermissionUser getUser(String name) {
         return getPermissionManager().getUser(name);
     }
@@ -210,7 +215,7 @@ public class PermissionsEx extends JavaPlugin {
 
         @Override
         public void onPlayerQuit(PlayerQuitEvent event) {
-            getPermissionManager().resetUser(event.getPlayer().getName());
+            getPermissionManager().resetUser(event.getPlayer().getUniqueId());
         }
 
         protected void clearUserCache(PlayerEvent event) {

@@ -45,16 +45,16 @@ public abstract class PermissionsCommand implements CommandListener {
 
     protected void informGroup(Plugin plugin, PermissionGroup group, String message) {
         for (PermissionUser user : group.getUsers()) {
-            this.informPlayer(plugin, user.getName(), message);
+            this.informPlayer(plugin, user, message);
         }
     }
 
-    protected void informPlayer(Plugin plugin, String playerName, String message) {
+    protected void informPlayer(Plugin plugin, PermissionUser user, String message) {
         if (!(plugin instanceof PermissionsEx) || !((PermissionsEx) plugin).getConfiguration().getBoolean("permissions.informplayers.changes", false)) {
             return; // User informing is disabled
         }
 
-        Player player = Bukkit.getServer().getPlayer(playerName);
+        Player player = Bukkit.getServer().getPlayer(user.getId());
         if (player == null) {
             return;
         }
@@ -73,7 +73,7 @@ public abstract class PermissionsCommand implements CommandListener {
                 rank = "rank " + group.getRank() + " @ " + group.getRankLadder();
             }
 
-            sender.sendMessage("   " + group.getName() + " (" + rank + ")");
+            sender.sendMessage("   " + group.getId() + " (" + rank + ")");
         }
     }
 
@@ -132,12 +132,12 @@ public abstract class PermissionsCommand implements CommandListener {
         List<String> groups = new LinkedList<String>();
 
         for (PermissionGroup group : PermissionsEx.getPermissionManager().getGroups()) {
-            if (group.getName().equalsIgnoreCase(groupName)) {
-                return group.getName();
+            if (group.getId().equalsIgnoreCase(groupName)) {
+                return group.getId();
             }
 
-            if (group.getName().toLowerCase().startsWith(groupName.toLowerCase()) && !groups.contains(group.getName())) {
-                groups.add(group.getName());
+            if (group.getId().toLowerCase().startsWith(groupName.toLowerCase()) && !groups.contains(group.getId())) {
+                groups.add(group.getId());
             }
         }
 
@@ -195,11 +195,11 @@ public abstract class PermissionsCommand implements CommandListener {
         return worldName;
     }
 
-    protected String autoCompletePermission(PermissionEntity entity, String permission, String worldName) {
+    protected String autoCompletePermission(PermissionEntity<?> entity, String permission, String worldName) {
         return this.autoCompletePermission(entity, permission, worldName, "permission");
     }
 
-    protected String autoCompletePermission(PermissionEntity entity, String permission, String worldName, String argName) {
+    protected String autoCompletePermission(PermissionEntity<?> entity, String permission, String worldName, String argName) {
         if (permission == null) {
             return permission;
         }
@@ -265,7 +265,7 @@ public abstract class PermissionsCommand implements CommandListener {
                 continue;
             }
 
-            buffer.append(StringUtils.repeat("  ", level)).append(" - ").append(group.getName()).append("\n");
+            buffer.append(StringUtils.repeat("  ", level)).append(" - ").append(group.getId()).append("\n");
 
             // Groups
             buffer.append(printHierarchy(group, worldName, level + 1));
@@ -278,7 +278,7 @@ public abstract class PermissionsCommand implements CommandListener {
         return buffer.toString();
     }
 
-    protected String mapPermissions(String worldName, PermissionEntity entity, int level) {
+    protected String mapPermissions(String worldName, PermissionEntity<?> entity, int level) {
         StringBuilder builder = new StringBuilder();
 
 
@@ -317,7 +317,7 @@ public abstract class PermissionsCommand implements CommandListener {
         return builder.toString();
     }
 
-    protected List<String> getPermissionsTree(PermissionEntity entity, String world, int level) {
+    protected List<String> getPermissionsTree(PermissionEntity<?> entity, String world, int level) {
         List<String> permissions = new LinkedList<String>();
         Map<String, String[]> allPermissions = entity.getAllPermissions();
 

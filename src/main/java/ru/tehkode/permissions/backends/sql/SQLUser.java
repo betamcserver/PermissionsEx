@@ -22,25 +22,20 @@ import ru.tehkode.permissions.PermissionManager;
 import ru.tehkode.permissions.ProxyPermissionUser;
 import ru.tehkode.permissions.events.PermissionEntityEvent;
 
+import java.util.UUID;
+
 /**
  *
  * @author code
  */
 public class SQLUser extends ProxyPermissionUser {
 
-    protected SQLEntity backend;
+    protected SQLEntity<?> backend;
 
-    public SQLUser(String name, PermissionManager manager, SQLConnection sql) {
-        super(new SQLEntity(name, manager, SQLEntity.Type.USER, sql));
+    public SQLUser(UUID uuid, PermissionManager manager, SQLConnection sql) {
+        super(new SQLEntity<UUID>(uuid, manager, SQLEntity.Type.USER, sql));
 
-        this.backend = (SQLEntity) this.backendEntity;
-    }
-
-    @Override
-    public void initialize() {
-        super.initialize();
-
-
+        this.backend = (SQLEntity<?>) this.backendEntity;
     }
 
     @Override

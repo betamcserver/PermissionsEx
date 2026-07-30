@@ -24,12 +24,12 @@ import ru.tehkode.permissions.events.PermissionEntityEvent;
 
 public class SQLGroup extends ProxyPermissionGroup {
 
-    protected SQLEntity backend;
+    protected SQLEntity<?> backend;
 
     public SQLGroup(String name, PermissionManager manager, SQLConnection sql) {
-        super(new SQLEntity(name, manager, SQLEntity.Type.GROUP, sql));
+        super(new SQLEntity<String>(name, manager, SQLEntity.Type.GROUP, sql));
 
-        this.backend = (SQLEntity) this.backendEntity;
+        this.backend = (SQLEntity<?>) this.backendEntity;
     }
 
     @Override

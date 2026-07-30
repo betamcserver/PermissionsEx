@@ -204,16 +204,4 @@ public class SQLConnection {
 
         return sql;
     }
-
-    @Override
-    protected void finalize() throws Throwable {
-        super.finalize();
-        try {
-            db.close();
-        } catch (SQLException e) {
-            Logger.getLogger("Minecraft").log(Level.WARNING, "Error while disconnecting from database: {0}", e.getMessage());
-        } finally {
-            db = null;
-        }
-    }
 }

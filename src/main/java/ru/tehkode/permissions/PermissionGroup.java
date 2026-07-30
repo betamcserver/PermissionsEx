@@ -31,13 +31,18 @@ import java.util.Map;
  *
  * @author t3hk0d3
  */
-public abstract class PermissionGroup extends PermissionEntity implements Comparable<PermissionGroup> {
+public abstract class PermissionGroup extends PermissionEntity<String> implements Comparable<PermissionGroup> {
 
     protected int weight = 0;
     protected boolean dirtyWeight = true;
 
     public PermissionGroup(String groupName, PermissionManager manager) {
         super(groupName, manager);
+    }
+
+    @Override
+    public String getName() {
+        return getId();
     }
 
     /**
@@ -220,7 +225,7 @@ public abstract class PermissionGroup extends PermissionEntity implements Compar
                 continue;
             }
 
-            if (parentGroup.equals(this.getName())) {
+            if (parentGroup.equals(this.getId())) {
                 continue;
             }
 
@@ -264,7 +269,7 @@ public abstract class PermissionGroup extends PermissionEntity implements Compar
         List<PermissionGroup> groups = new LinkedList<PermissionGroup>();
 
         for (String groupName : this.getParentGroupsNamesImpl(worldName)) {
-            if (groupName == null || groupName.isEmpty() || groupName.equalsIgnoreCase(this.getName())) {
+            if (groupName == null || groupName.isEmpty() || groupName.equalsIgnoreCase(this.getId())) {
                 continue;
             }
 
@@ -288,7 +293,7 @@ public abstract class PermissionGroup extends PermissionEntity implements Compar
     public String[] getParentGroupsNames(String worldName) {
         List<String> groups = new LinkedList<String>();
         for (PermissionGroup group : this.getParentGroups(worldName)) {
-            groups.add(group.getName());
+            groups.add(group.getId());
         }
 
         return groups.toArray(new String[0]);
@@ -318,7 +323,7 @@ public abstract class PermissionGroup extends PermissionEntity implements Compar
         List<String> groups = new LinkedList<String>();
 
         for (PermissionGroup group : parentGroups) {
-            groups.add(group.getName());
+            groups.add(group.getId());
         }
 
         this.setParentGroups(groups.toArray(new String[0]), worldName);
@@ -410,11 +415,11 @@ public abstract class PermissionGroup extends PermissionEntity implements Compar
      * @return
      */
     public PermissionGroup[] getChildGroups(String worldName) {
-        return this.manager.getGroups(this.getName(), worldName, false);
+        return this.manager.getGroups(this.getId(), worldName, false);
     }
 
     public PermissionGroup[] getChildGroups() {
-        return this.manager.getGroups(this.getName(), false);
+        return this.manager.getGroups(this.getId(), false);
     }
 
     /**
@@ -423,11 +428,11 @@ public abstract class PermissionGroup extends PermissionEntity implements Compar
      * @return
      */
     public PermissionGroup[] getDescendantGroups(String worldName) {
-        return this.manager.getGroups(this.getName(), worldName, true);
+        return this.manager.getGroups(this.getId(), worldName, true);
     }
 
     public PermissionGroup[] getDescendantGroups() {
-        return this.manager.getGroups(this.getName(), true);
+        return this.manager.getGroups(this.getId(), true);
     }
 
     /**
@@ -436,11 +441,11 @@ public abstract class PermissionGroup extends PermissionEntity implements Compar
      * @return
      */
     public PermissionUser[] getUsers(String worldName) {
-        return this.manager.getUsers(this.getName(), worldName, false);
+        return this.manager.getUsers(this.getId(), worldName, false);
     }
 
     public PermissionUser[] getUsers() {
-        return this.manager.getUsers(this.getName());
+        return this.manager.getUsers(this.getId());
     }
 
     public boolean isDefault(String worldName) {

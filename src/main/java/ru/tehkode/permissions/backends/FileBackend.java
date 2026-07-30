@@ -43,6 +43,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  *
@@ -125,8 +126,8 @@ public class FileBackend extends PermissionBackend {
     }
 
     @Override
-    public PermissionUser getUser(String userName) {
-        return new FileUser(userName, manager, this);
+    public PermissionUser getUser(UUID uuid) {
+        return new FileUser(uuid, manager, this);
     }
 
     @Override
@@ -171,12 +172,12 @@ public class FileBackend extends PermissionBackend {
         }
 
         for (Map.Entry<String, ConfigurationNode> entry : groupsMap.entrySet()) {
-            if (!entry.getKey().equalsIgnoreCase(group.getName())
+            if (!entry.getKey().equalsIgnoreCase(group.getId())
                     && entry.getValue().getProperty(defaultGroupProperty) != null) {
                 entry.getValue().removeProperty(defaultGroupProperty);
             }
 
-            if (entry.getKey().equalsIgnoreCase(group.getName())) {
+            if (entry.getKey().equalsIgnoreCase(group.getId())) {
                 entry.getValue().setProperty(defaultGroupProperty, true);
             }
         }
@@ -308,7 +309,7 @@ public class FileBackend extends PermissionBackend {
                         continue;
                     }
 
-                    groups.add(group.getName());
+                    groups.add(group.getId());
                 }
 
                 if (groups.isEmpty()) {
@@ -337,7 +338,7 @@ public class FileBackend extends PermissionBackend {
                 }
             }
 
-            root.setProperty("users.`" + user.getName() + "`", userNode);
+            root.setProperty("users.`" + user.getId() + "`", userNode);
         }
 
 
@@ -400,7 +401,7 @@ public class FileBackend extends PermissionBackend {
                         continue;
                     }
 
-                    groups.add(parentGroup.getName());
+                    groups.add(parentGroup.getId());
                 }
 
                 if (groups.isEmpty()) {
@@ -437,7 +438,7 @@ public class FileBackend extends PermissionBackend {
                 groupNode.setProperty("default", true);
             }
 
-            root.setProperty("groups.`" + group.getName() + "`", groupNode);
+            root.setProperty("groups.`" + group.getId() + "`", groupNode);
         }
 
         // World inheritance

@@ -36,9 +36,9 @@ public class FileGroup extends ProxyPermissionGroup {
     protected ConfigurationNode node;
 
     public FileGroup(String name, PermissionManager manager, FileBackend backend) {
-        super(new FileEntity(name, manager, backend, "groups"));
+        super(new FileEntity<String>(name, manager, backend, "groups"));
 
-        this.node = ((FileEntity) this.backendEntity).getConfigNode();
+        this.node = ((FileEntity<?>) this.backendEntity).getConfigNode();
     }
 
     @Override

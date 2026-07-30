@@ -18,6 +18,7 @@
  */
 package ru.tehkode.permissions;
 
+import com.projectposeidon.api.PoseidonUUID;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.util.config.Configuration;
@@ -29,6 +30,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.UUID;
 import java.util.logging.Logger;
 
 /**
@@ -39,7 +41,7 @@ public class PermissionManager {
 
     public final static int TRANSIENT_PERMISSION = 0;
     protected static final Logger logger = Logger.getLogger("Minecraft");
-    protected Map<String, PermissionUser> users = new HashMap<String, PermissionUser>();
+    protected Map<UUID, PermissionUser> users = new HashMap<UUID, PermissionUser>();
     protected Map<String, PermissionGroup> groups = new HashMap<String, PermissionGroup>();
     protected Map<String, PermissionGroup> defaultGroups = new HashMap<String, PermissionGroup>();
     protected PermissionBackend backend = null;
@@ -65,7 +67,7 @@ public class PermissionManager {
      * @return true on success false otherwise
      */
     public boolean has(Player player, String permission) {
-        return this.has(player.getName(), permission, player.getWorld().getName());
+        return this.has(player.getUniqueId(), permission, player.getWorld().getName());
     }
 
     /**
@@ -77,7 +79,25 @@ public class PermissionManager {
      * @return true on success false otherwise
      */
     public boolean has(Player player, String permission, String world) {
-        return this.has(player.getName(), permission, world);
+        return this.has(player.getUniqueId(), permission, world);
+    }
+
+    /**
+     * Check if player with UUID has permission in world
+     *
+     * @param playerUuid player UUID
+     * @param permission permission as string to check against
+     * @param world world's name as string
+     * @return true on success false otherwise
+     */
+    public boolean has(UUID playerUuid, String permission, String world) {
+        PermissionUser user = this.getUser(playerUuid);
+
+        if (user == null) {
+            return false;
+        }
+
+        return user.has(permission, world);
     }
 
     /**
@@ -99,23 +119,33 @@ public class PermissionManager {
     }
 
     /**
-     * Return user's object
+     * Return object of specified player
      *
-     * @param username get PermissionUser with given name
+     * @param player player object
      * @return PermissionUser instance
      */
-    public PermissionUser getUser(String username) {
-        if (username == null || username.isEmpty()) {
+    public PermissionUser getUser(Player player) {
+        return this.getUser(player.getUniqueId());
+    }
+
+    /**
+     * Returns user's object
+     *
+     * @param uuid get PermissionUser with given UUID
+     * @return PermissionUser instance
+     */
+    public PermissionUser getUser(UUID uuid) {
+        if (uuid == null) {
             return null;
         }
 
-        PermissionUser user = users.get(username.toLowerCase());
+        PermissionUser user = users.get(uuid);
 
         if (user == null) {
-            user = this.backend.getUser(username);
+            user = this.backend.getUser(uuid);
             if (user != null) {
                 user.initialize();
-                this.users.put(username.toLowerCase(), user);
+                this.users.put(uuid, user);
             }
         }
 
@@ -123,13 +153,17 @@ public class PermissionManager {
     }
 
     /**
-     * Return object of specified player
+     * Return user's object
      *
-     * @param player player object
+     * @param username get PermissionUser with given name
      * @return PermissionUser instance
      */
-    public PermissionUser getUser(Player player) {
-        return this.getUser(player.getName());
+    public PermissionUser getUser(String username) {
+        try {
+            return getUser(UUID.fromString(username));
+        } catch (IllegalArgumentException ignored) {
+            return getUser(PoseidonUUID.getPlayerGracefulUUID(username));
+        }
     }
 
     /**
@@ -173,19 +207,19 @@ public class PermissionManager {
     /**
      * Reset in-memory object of specified user
      *
-     * @param userName user's name
+     * @param uuid user's UUID
      */
-    public void resetUser(String userName) {
-        this.users.remove(userName);
+    public void resetUser(UUID uuid) {
+        this.users.remove(uuid);
     }
 
     /**
      * Clear cache for specified user
      *
-     * @param userName
+     * @param uuid user's UUID
      */
-    public void clearUserCache(String userName) {
-        PermissionUser user = this.getUser(userName);
+    public void clearUserCache(UUID uuid) {
+        PermissionUser user = this.getUser(uuid);
 
         if (user != null) {
             user.clearCache();
@@ -198,7 +232,7 @@ public class PermissionManager {
      * @param player
      */
     public void clearUserCache(Player player) {
-        this.clearUserCache(player.getName());
+        this.clearUserCache(player.getUniqueId());
     }
 
     /**
@@ -321,7 +355,7 @@ public class PermissionManager {
         this.defaultGroups.clear();
 
         this.callEvent(PermissionSystemEvent.Action.DEFAULTGROUP_CHANGED);
-        this.callEvent(new PermissionEntityEvent(group, PermissionEntityEvent.Action.DEFAULTGROUP_CHANGED));
+        this.callEvent(new PermissionEntityEvent<String>(group, PermissionEntityEvent.Action.DEFAULTGROUP_CHANGED));
     }
 
     public void setDefaultGroup(PermissionGroup group) {

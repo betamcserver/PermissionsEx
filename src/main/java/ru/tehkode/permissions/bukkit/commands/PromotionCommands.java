@@ -65,9 +65,9 @@ public class PromotionCommands extends PermissionsCommand {
         int rank = group.getRank();
 
         if (rank > 0) {
-            sender.sendMessage("Group " + group.getName() + " rank is " + rank + " (ladder = " + group.getRankLadder() + ")");
+            sender.sendMessage("Group " + group.getId() + " rank is " + rank + " (ladder = " + group.getRankLadder() + ")");
         } else {
-            sender.sendMessage("Group " + group.getName() + " is unranked");
+            sender.sendMessage("Group " + group.getId() + " is unranked");
         }
     }
 
@@ -93,7 +93,7 @@ public class PromotionCommands extends PermissionsCommand {
 
         PermissionUser promoter = null;
         if (sender instanceof Player) {
-            promoter = PermissionsEx.getPermissionManager().getUser(((Player) sender).getName());
+            promoter = PermissionsEx.getPermissionManager().getUser(((Player) sender).getUniqueId());
             if (promoter == null || !promoter.has("permissions.user.promote." + ladder, ((Player) sender).getWorld().getName())) {
                 sender.sendMessage(ChatColor.RED + "You don't have enough permissions to promote on this ladder");
                 return;
@@ -105,9 +105,9 @@ public class PromotionCommands extends PermissionsCommand {
         try {
             PermissionGroup targetGroup = user.promote(promoter, ladder);
 
-            this.informPlayer(plugin, user.getName(), "You have been promoted on " + targetGroup.getRankLadder() + " ladder to " + targetGroup.getName() + " group");
-            sender.sendMessage("User " + user.getName() + " promoted to " + targetGroup.getName() + " group");
-            Logger.getLogger("Minecraft").info("User " + user.getName() + " has been promoted to " + targetGroup.getName() + " group on " + targetGroup.getRankLadder() + " ladder by " + promoterName);
+            this.informPlayer(plugin, user, "You have been promoted on " + targetGroup.getRankLadder() + " ladder to " + targetGroup.getId() + " group");
+            sender.sendMessage("User " + user.getName() + " promoted to " + targetGroup.getId() + " group");
+            Logger.getLogger("Minecraft").info("User " + user.getName() + " has been promoted to " + targetGroup.getId() + " group on " + targetGroup.getRankLadder() + " ladder by " + promoterName);
         } catch (RankingException e) {
             sender.sendMessage(ChatColor.RED + "Promotion error: " + e.getMessage());
             Logger.getLogger("Minecraft").severe("Ranking Error (" + promoterName + " > " + e.getTarget().getName() + "): " + e.getMessage());
@@ -136,7 +136,7 @@ public class PromotionCommands extends PermissionsCommand {
 
         PermissionUser demoter = null;
         if (sender instanceof Player) {
-            demoter = PermissionsEx.getPermissionManager().getUser(((Player) sender).getName());
+            demoter = PermissionsEx.getPermissionManager().getUser(((Player) sender).getUniqueId());
 
             if (demoter == null || !demoter.has("permissions.user.demote." + ladder, ((Player) sender).getWorld().getName())) {
                 sender.sendMessage(ChatColor.RED + "You don't have enough permissions to demote on this ladder");
@@ -149,9 +149,9 @@ public class PromotionCommands extends PermissionsCommand {
         try {
             PermissionGroup targetGroup = user.demote(demoter, args.get("ladder"));
 
-            this.informPlayer(plugin, user.getName(), "You have been demoted on " + targetGroup.getRankLadder() + " ladder to " + targetGroup.getName() + " group");
-            sender.sendMessage("User " + user.getName() + " demoted to " + targetGroup.getName() + " group");
-            Logger.getLogger("Minecraft").info("User " + user.getName() + " has been demoted to " + targetGroup.getName() + " group on " + targetGroup.getRankLadder() + " ladder by " + demoterName);
+            this.informPlayer(plugin, user, "You have been demoted on " + targetGroup.getRankLadder() + " ladder to " + targetGroup.getId() + " group");
+            sender.sendMessage("User " + user.getName() + " demoted to " + targetGroup.getId() + " group");
+            Logger.getLogger("Minecraft").info("User " + user.getName() + " has been demoted to " + targetGroup.getId() + " group on " + targetGroup.getRankLadder() + " ladder by " + demoterName);
         } catch (RankingException e) {
             sender.sendMessage(ChatColor.RED + "Demotion error: " + e.getMessage());
             Logger.getLogger("Minecraft").severe("Ranking Error (" + demoterName + " demotes " + e.getTarget().getName() + "): " + e.getMessage());

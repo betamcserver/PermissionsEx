@@ -21,17 +21,16 @@ package ru.tehkode.permissions;
 import ru.tehkode.permissions.events.PermissionEntityEvent;
 
 import java.util.Map;
+import java.util.UUID;
 
 public abstract class ProxyPermissionUser extends PermissionUser {
 
-    protected PermissionEntity backendEntity;
+    protected PermissionEntity<UUID> backendEntity;
 
-    public ProxyPermissionUser(PermissionEntity backendEntity) {
-        super(backendEntity.getName(), backendEntity.manager);
+    public ProxyPermissionUser(PermissionEntity<UUID> backendEntity) {
+        super(backendEntity.getId(), backendEntity.manager);
 
         this.backendEntity = backendEntity;
-
-        this.setName(backendEntity.getName());
 
         this.virtual = backendEntity.isVirtual();
 

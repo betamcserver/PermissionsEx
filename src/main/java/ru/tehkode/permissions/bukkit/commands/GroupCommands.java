@@ -49,7 +49,7 @@ public class GroupCommands extends PermissionsCommand {
                 rank = " (rank: " + group.getRank() + "@" + group.getRankLadder() + ") ";
             }
 
-            sender.sendMessage(String.format("  %s %s %s %s[%s]", group.getName(), " #" + group.getWeight(), rank, ChatColor.DARK_GREEN, StringUtils.implode(group.getParentGroupsNames(worldName), ", ")));
+            sender.sendMessage(String.format("  %s %s %s %s[%s]", group.getId(), " #" + group.getWeight(), rank, ChatColor.DARK_GREEN, StringUtils.implode(group.getParentGroupsNames(worldName), ", ")));
         }
     }
 
@@ -92,7 +92,7 @@ public class GroupCommands extends PermissionsCommand {
             }
         }
 
-        sender.sendMessage("Group " + group.getName() + " have " + group.getWeight() + " calories.");
+        sender.sendMessage("Group " + group.getId() + " have " + group.getWeight() + " calories.");
     }
 
     @Command(name = "pex",
@@ -111,7 +111,7 @@ public class GroupCommands extends PermissionsCommand {
 
         group.setDebug(!group.isDebug());
 
-        sender.sendMessage("Debug mode for group " + group.getName() + " have been " + (group.isDebug() ? "enabled" : "disabled") + "!");
+        sender.sendMessage("Debug mode for group " + group.getId() + " have been " + (group.isDebug() ? "enabled" : "disabled") + "!");
     }
 
     @Command(name = "pex",
@@ -133,7 +133,7 @@ public class GroupCommands extends PermissionsCommand {
             group.setPrefix(args.get("newprefix"), worldName);
         }
 
-        sender.sendMessage(group.getName() + "'s prefix = \"" + group.getPrefix() + "\"");
+        sender.sendMessage(group.getId() + "'s prefix = \"" + group.getPrefix() + "\"");
     }
 
     @Command(name = "pex",
@@ -155,7 +155,7 @@ public class GroupCommands extends PermissionsCommand {
             group.setSuffix(args.get("newsuffix"), worldName);
         }
 
-        sender.sendMessage(group.getName() + "'s suffix is = \"" + group.getSuffix() + "\"");
+        sender.sendMessage(group.getId() + "'s suffix is = \"" + group.getSuffix() + "\"");
     }
 
     @Command(name = "pex",
@@ -186,7 +186,7 @@ public class GroupCommands extends PermissionsCommand {
             group.setParentGroups(groups.toArray(new PermissionGroup[0]), null);
         }
 
-        sender.sendMessage(ChatColor.WHITE + "Group " + group.getName() + " created!");
+        sender.sendMessage(ChatColor.WHITE + "Group " + group.getId() + " created!");
 
         group.save();
     }
@@ -205,10 +205,10 @@ public class GroupCommands extends PermissionsCommand {
             return;
         }
 
-        sender.sendMessage(ChatColor.WHITE + "Group " + group.getName() + " removed!");
+        sender.sendMessage(ChatColor.WHITE + "Group " + group.getId() + " removed!");
 
         group.remove();
-        PermissionsEx.getPermissionManager().resetGroup(group.getName());
+        PermissionsEx.getPermissionManager().resetGroup(group.getId());
         group = null;
     }
 
@@ -239,14 +239,14 @@ public class GroupCommands extends PermissionsCommand {
         }
 
         if (group.getParentGroups(worldName).length == 0) {
-            sender.sendMessage(ChatColor.RED + "Group " + group.getName() + " doesn't have parents");
+            sender.sendMessage(ChatColor.RED + "Group " + group.getId() + " doesn't have parents");
             return;
         }
 
-        sender.sendMessage("Group " + group.getName() + " parents:");
+        sender.sendMessage("Group " + group.getId() + " parents:");
 
         for (PermissionGroup parent : group.getParentGroups(worldName)) {
-            sender.sendMessage("  " + parent.getName());
+            sender.sendMessage("  " + parent.getId());
         }
 
     }
@@ -280,7 +280,7 @@ public class GroupCommands extends PermissionsCommand {
 
             group.setParentGroups(groups.toArray(new PermissionGroup[0]), worldName);
 
-            sender.sendMessage(ChatColor.WHITE + "Group " + group.getName() + " inheritance updated!");
+            sender.sendMessage(ChatColor.WHITE + "Group " + group.getId() + " inheritance updated!");
 
             group.save();
         }
@@ -315,7 +315,7 @@ public class GroupCommands extends PermissionsCommand {
 
             group.setParentGroups(groups.toArray(new PermissionGroup[0]), worldName);
 
-            sender.sendMessage(ChatColor.WHITE + "Group " + group.getName() + " inheritance updated!");
+            sender.sendMessage(ChatColor.WHITE + "Group " + group.getId() + " inheritance updated!");
 
             group.save();
         }
@@ -348,7 +348,7 @@ public class GroupCommands extends PermissionsCommand {
 
             group.setParentGroups(groups.toArray(new PermissionGroup[0]), worldName);
 
-            sender.sendMessage(ChatColor.WHITE + "Group " + group.getName() + " inheritance updated!");
+            sender.sendMessage(ChatColor.WHITE + "Group " + group.getId() + " inheritance updated!");
 
             group.save();
         }
@@ -392,10 +392,10 @@ public class GroupCommands extends PermissionsCommand {
             printEntityInheritance(sender, group.getAllParentGroups().get(world));
         }
 
-        sender.sendMessage("Group " + group.getName() + "'s permissions:");
+        sender.sendMessage("Group " + group.getId() + "'s permissions:");
         this.sendMessage(sender, this.mapPermissions(worldName, group, 0));
 
-        sender.sendMessage("Group " + group.getName() + "'s Options: ");
+        sender.sendMessage("Group " + group.getId() + "'s Options: ");
         for (Map.Entry<String, String> option : group.getOptions(worldName).entrySet()) {
             sender.sendMessage("  " + option.getKey() + " = \"" + option.getValue() + "\"");
         }
@@ -418,7 +418,7 @@ public class GroupCommands extends PermissionsCommand {
 
         group.addPermission(args.get("permission"), worldName);
 
-        sender.sendMessage(ChatColor.WHITE + "Permission \"" + args.get("permission") + "\" added to " + group.getName() + " !");
+        sender.sendMessage(ChatColor.WHITE + "Permission \"" + args.get("permission") + "\" added to " + group.getId() + " !");
 
         this.informGroup(plugin, group, "Your permissions have been changed");
     }
@@ -465,7 +465,7 @@ public class GroupCommands extends PermissionsCommand {
         group.removePermission(permission, worldName);
         group.removeTimedPermission(permission, worldName);
 
-        sender.sendMessage(ChatColor.WHITE + "Permission \"" + permission + "\" removed from " + group.getName() + " !");
+        sender.sendMessage(ChatColor.WHITE + "Permission \"" + permission + "\" removed from " + group.getId() + " !");
 
         this.informGroup(plugin, group, "Your permissions have been changed");
     }
@@ -592,7 +592,7 @@ public class GroupCommands extends PermissionsCommand {
         String groupName = this.autoCompleteGroupName(args.get("group"));
         String worldName = this.autoCompleteWorldName(args.get("world"));
 
-        String users[];
+        String[] users;
 
         if (!args.get("user").contains(",")) {
             users = new String[]{args.get("user")};
@@ -612,7 +612,7 @@ public class GroupCommands extends PermissionsCommand {
             user.addGroup(groupName, worldName);
 
             sender.sendMessage(ChatColor.WHITE + "User " + user.getName() + " added to " + groupName + " !");
-            this.informPlayer(plugin, userName, "You are assigned to \"" + groupName + "\" group");
+            this.informPlayer(plugin, user, "You are assigned to \"" + groupName + "\" group");
         }
     }
 
@@ -624,7 +624,7 @@ public class GroupCommands extends PermissionsCommand {
         String groupName = this.autoCompleteGroupName(args.get("group"));
         String worldName = this.autoCompleteWorldName(args.get("world"));
 
-        String users[];
+        String[] users;
 
         if (!args.get("user").contains(",")) {
             users = new String[]{args.get("user")};
@@ -644,7 +644,7 @@ public class GroupCommands extends PermissionsCommand {
             user.removeGroup(groupName, worldName);
 
             sender.sendMessage(ChatColor.WHITE + "User " + user.getName() + " removed from " + args.get("group") + " !");
-            this.informPlayer(plugin, userName, "You were removed from \"" + groupName + "\" group");
+            this.informPlayer(plugin, user, "You were removed from \"" + groupName + "\" group");
 
         }
     }
@@ -658,7 +658,7 @@ public class GroupCommands extends PermissionsCommand {
 
 
         PermissionGroup defaultGroup = PermissionsEx.getPermissionManager().getDefaultGroup(worldName);
-        sender.sendMessage("Default group in " + worldName + " world is " + defaultGroup.getName() + " group");
+        sender.sendMessage("Default group in " + worldName + " world is " + defaultGroup.getId() + " group");
     }
 
     @Command(name = "pex",
@@ -677,6 +677,6 @@ public class GroupCommands extends PermissionsCommand {
         }
 
         PermissionsEx.getPermissionManager().setDefaultGroup(group, worldName);
-        sender.sendMessage("New default group in " + worldName + " world is " + group.getName() + " group");
+        sender.sendMessage("New default group in " + worldName + " world is " + group.getId() + " group");
     }
 }

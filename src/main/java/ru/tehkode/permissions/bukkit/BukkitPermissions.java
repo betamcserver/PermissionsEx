@@ -111,7 +111,7 @@ public class BukkitPermissions {
         this.attachments.put(player, attachment);
 
         PermissionUser user = PermissionsEx.getPermissionManager().getUser(player);
-        String permissions[] = user.getPermissions(world);
+        String[] permissions = user.getPermissions(world);
 
         if (dumpMatchedPermissions) { // find matching permissions
             for (Permission permission : this.plugin.getServer().getPluginManager().getPermissions()) {
@@ -172,6 +172,8 @@ public class BukkitPermissions {
         @Override
         public void onPlayerJoin(PlayerJoinEvent event) {
             updatePermissions(event.getPlayer());
+            PermissionUser user = PermissionsEx.getPermissionManager().getUser(event.getPlayer());
+            user.setOption("name", event.getPlayer().getName(), null);
         }
 
         @Override
@@ -211,13 +213,15 @@ public class BukkitPermissions {
         @Override
         public void onCustomEvent(Event event) {
             if (event instanceof PermissionEntityEvent) {
-                PermissionEntityEvent pee = (PermissionEntityEvent) event;
+                PermissionEntityEvent<?> pee = (PermissionEntityEvent<?>) event;
 
                 if (pee.getEntity() instanceof PermissionUser) { // update user only
-                    updatePermissions(Bukkit.getServer().getPlayer(pee.getEntity().getName()));
+                    PermissionUser user = (PermissionUser) pee.getEntity();
+                    updatePermissions(Bukkit.getServer().getPlayer(user.getId()));
                 } else if (pee.getEntity() instanceof PermissionGroup) { // update all members of group, might be resource hog
-                    for (PermissionUser user : PermissionsEx.getPermissionManager().getUsers(pee.getEntity().getName(), true)) {
-                        updatePermissions(Bukkit.getServer().getPlayer(user.getName()));
+                    PermissionGroup group = (PermissionGroup) pee.getEntity();
+                    for (PermissionUser user : PermissionsEx.getPermissionManager().getUsers(group.getId(), true)) {
+                        updatePermissions(Bukkit.getServer().getPlayer(user.getId()));
                     }
                 }
             } else if (event instanceof PermissionSystemEvent) {

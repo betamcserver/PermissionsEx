@@ -39,7 +39,7 @@ import java.util.Set;
  *
  * @author code
  */
-public class SQLEntity extends PermissionEntity {
+public class SQLEntity<ID> extends PermissionEntity<ID> {
 
     public enum Type {
 
@@ -56,8 +56,8 @@ public class SQLEntity extends PermissionEntity {
     protected String prefix;
     protected String suffix;
 
-    public SQLEntity(String name, PermissionManager manager, SQLEntity.Type type, SQLConnection db) {
-        super(name, manager);
+    public SQLEntity(ID id, PermissionManager manager, SQLEntity.Type type, SQLConnection db) {
+        super(id, manager);
         this.db = db;
         this.type = type;
 
@@ -180,7 +180,7 @@ public class SQLEntity extends PermissionEntity {
         }
 
         if (value == null || value.isEmpty()) {
-            this.db.updateQuery("DELETE FROM `permissions` WHERE `name` = ? AND `permission` = ? AND `type` = ? AND `world` = ?", this.getName(), option, this.type.ordinal(), world);
+            this.db.updateQuery("DELETE FROM `permissions` WHERE `name` = ? AND `permission` = ? AND `type` = ? AND `world` = ?", this.getId(), option, this.type.ordinal(), world);
             return;
         }
 
@@ -196,9 +196,9 @@ public class SQLEntity extends PermissionEntity {
         }
 
         if (newOption) {
-            this.db.updateQuery("INSERT INTO `permissions` (`name`, `permission`, `value`, `world`, `type`) VALUES (?, ?, ?, ?, ?)", this.getName(), option, value, world, this.type.ordinal());
+            this.db.updateQuery("INSERT INTO `permissions` (`name`, `permission`, `value`, `world`, `type`) VALUES (?, ?, ?, ?, ?)", this.getId(), option, value, world, this.type.ordinal());
         } else {
-            this.db.updateQuery("UPDATE `permissions` SET `value` = ? WHERE `name` = ? AND `type` = ? AND `permission` = ?", value, this.getName(), this.type.ordinal(), option);
+            this.db.updateQuery("UPDATE `permissions` SET `value` = ? WHERE `name` = ? AND `type` = ? AND `permission` = ?", value, this.getId(), this.type.ordinal(), option);
         }
 
         if (this.isVirtual()) {
@@ -213,9 +213,9 @@ public class SQLEntity extends PermissionEntity {
         try {
             // Clean out existing records
             if (worldName != null) { // damn NULL
-                this.db.updateQuery("DELETE FROM `permissions_inheritance` WHERE `child` = ? AND `type` = ? AND `world` = ?", this.getName(), this.type.ordinal(), worldName);
+                this.db.updateQuery("DELETE FROM `permissions_inheritance` WHERE `child` = ? AND `type` = ? AND `world` = ?", this.getId(), this.type.ordinal(), worldName);
             } else {
-                this.db.updateQuery("DELETE FROM `permissions_inheritance` WHERE `child` = ? AND `type` = ? AND IFNULL(`world`, true)", this.getName(), this.type.ordinal());
+                this.db.updateQuery("DELETE FROM `permissions_inheritance` WHERE `child` = ? AND `type` = ? AND IFNULL(`world`, true)", this.getId(), this.type.ordinal());
             }
 
 
@@ -225,7 +225,7 @@ public class SQLEntity extends PermissionEntity {
                     continue;
                 }
 
-                rows.add(new Object[]{this.getName(), group, this.type.ordinal(), worldName});
+                rows.add(new Object[]{this.getId(), group, this.type.ordinal(), worldName});
             }
 
             this.db.insert("permissions_inheritance", new String[]{"child", "parent", "type", "world"}, rows);
@@ -288,9 +288,9 @@ public class SQLEntity extends PermissionEntity {
             world = "";
         }
 
-        this.db.updateQuery("DELETE FROM `permissions` WHERE `name` = ? AND `type` = ? AND `world` = ? AND `value` = ''", this.getName(), this.type.ordinal(), world);
+        this.db.updateQuery("DELETE FROM `permissions` WHERE `name` = ? AND `type` = ? AND `world` = ? AND `value` = ''", this.getId(), this.type.ordinal(), world);
         for (String permission : permissions) {
-            this.db.updateQuery("INSERT INTO `permissions` (`name`, `permission`, `value`, `world`, `type`) VALUES (?, ?, '', ?, ?)", this.getName(), permission, world, this.type.ordinal());
+            this.db.updateQuery("INSERT INTO `permissions` (`name`, `permission`, `value`, `world`, `type`) VALUES (?, ?, '', ?, ?)", this.getId(), permission, world, this.type.ordinal());
         }
 
         if (this.isVirtual()) {
@@ -308,11 +308,11 @@ public class SQLEntity extends PermissionEntity {
     @Override
     public void remove() {
         // clear inheritance info
-        this.db.updateQuery("DELETE FROM `permissions_inheritance` WHERE `child` = ? AND `type` = ?", this.getName(), this.type.ordinal());
+        this.db.updateQuery("DELETE FROM `permissions_inheritance` WHERE `child` = ? AND `type` = ?", this.getId(), this.type.ordinal());
         // clear permissions
-        this.db.updateQuery("DELETE FROM `permissions` WHERE `name` = ? AND `type` = ?", this.getName(), this.type.ordinal());
+        this.db.updateQuery("DELETE FROM `permissions` WHERE `name` = ? AND `type` = ?", this.getId(), this.type.ordinal());
         // clear info
-        this.db.updateQuery("DELETE FROM `permissions_entity` WHERE `name` = ? AND `type` = ?", this.getName(), this.type.ordinal());
+        this.db.updateQuery("DELETE FROM `permissions_entity` WHERE `name` = ? AND `type` = ?", this.getId(), this.type.ordinal());
 
         this.virtual = true;
         this.commonOptions.clear();
@@ -331,7 +331,7 @@ public class SQLEntity extends PermissionEntity {
         }
 
         try {
-            this.db.updateQuery(sql, this.prefix, this.suffix, this.getName(), this.type.ordinal());
+            this.db.updateQuery(sql, this.prefix, this.suffix, this.getId(), this.type.ordinal());
         } catch (RuntimeException e) {
             if (e.getCause() instanceof SQLException && this.isVirtual()) {
                 this.virtual = false;
@@ -351,7 +351,7 @@ public class SQLEntity extends PermissionEntity {
         this.commonPermissions = new LinkedList<String>();
 
         try {
-            ResultSet results = this.db.selectQuery("SELECT `permission`, `world`, `value` FROM `permissions` WHERE `name` = ? AND `type` = ? ORDER BY `id` DESC", this.getName(), this.type.ordinal());
+            ResultSet results = this.db.selectQuery("SELECT `permission`, `world`, `value` FROM `permissions` WHERE `name` = ? AND `type` = ? ORDER BY `id` DESC", this.getId(), this.type.ordinal());
             while (results.next()) {
                 String permission = results.getString("permission").trim();
                 String world = results.getString("world").trim();
@@ -393,7 +393,7 @@ public class SQLEntity extends PermissionEntity {
         try {
             this.parents = new HashMap<String, Set<String>>();
 
-            ResultSet results = this.db.selectQuery("SELECT `parent`, `world` FROM `permissions_inheritance` WHERE `child` = ? AND `type` = ? ORDER BY `id` DESC", this.getName(), this.type.ordinal());
+            ResultSet results = this.db.selectQuery("SELECT `parent`, `world` FROM `permissions_inheritance` WHERE `child` = ? AND `type` = ? ORDER BY `id` DESC", this.getId(), this.type.ordinal());
 
             while (results.next()) {
                 String parentName = results.getString(1);
@@ -413,13 +413,10 @@ public class SQLEntity extends PermissionEntity {
 
     protected final void fetchInfo() {
         try {
-            ResultSet result = this.db.selectQuery("SELECT `name`, `prefix`, `suffix` FROM `permissions_entity` WHERE `name` LIKE ? AND `type` = ? LIMIT 1", this.getName(), this.type.ordinal());
+            ResultSet result = this.db.selectQuery("SELECT `name`, `prefix`, `suffix` FROM `permissions_entity` WHERE `name` LIKE ? AND `type` = ? LIMIT 1", this.getId(), this.type.ordinal());
             if (result.next()) {
                 this.prefix = result.getString("prefix");
                 this.suffix = result.getString("suffix");
-
-                // For teh case-insensetivity
-                this.setName(result.getString("name"));
 
                 this.virtual = false;
             } else {

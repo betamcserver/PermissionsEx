@@ -24,13 +24,13 @@ import ru.tehkode.permissions.PermissionEntity;
  *
  * @author t3hk0d3
  */
-public class PermissionEntityEvent extends PermissionEvent {
+public class PermissionEntityEvent<ID> extends PermissionEvent {
 
-    protected PermissionEntity entity;
+    protected PermissionEntity<ID> entity;
 
     protected Action action;
 
-    public PermissionEntityEvent(PermissionEntity entity, Action action) {
+    public PermissionEntityEvent(PermissionEntity<ID> entity, Action action) {
         super(action.toString());
 
         this.entity = entity;
@@ -41,7 +41,7 @@ public class PermissionEntityEvent extends PermissionEvent {
         return this.action;
     }
 
-    public PermissionEntity getEntity() {
+    public PermissionEntity<ID> getEntity() {
         return entity;
     }
 

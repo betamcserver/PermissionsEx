@@ -34,19 +34,19 @@ import java.util.regex.Pattern;
  *
  * @author code
  */
-public abstract class PermissionEntity {
+public abstract class PermissionEntity<ID> {
 
     protected PermissionManager manager;
-    private String name;
+    private ID id;
     protected boolean virtual = true;
     protected Map<String, List<String>> timedPermissions = new ConcurrentHashMap<String, List<String>>();
     protected Map<String, Long> timedPermissionsTime = new ConcurrentHashMap<String, Long>();
 
     protected boolean debugMode = false;
 
-    public PermissionEntity(String name, PermissionManager manager) {
+    public PermissionEntity(ID id, PermissionManager manager) {
         this.manager = manager;
-        this.name = name;
+        this.id = id;
     }
 
     /**
@@ -58,17 +58,22 @@ public abstract class PermissionEntity {
     }
 
     /**
+     * Returns the ID of this permission entity
+     *
+     * @return the ID
+     */
+    public ID getId() {
+        return this.id;
+    }
+
+    /**
      * Return name of permission entity (User or Group)
      * User should be equal to Player's name on the server
      *
      * @return name
      */
     public String getName() {
-        return this.name;
-    }
-
-    protected void setName(String name) {
-        this.name = name;
+        return getOption("name", null, String.valueOf(this.id));
     }
 
     /**
@@ -234,8 +239,7 @@ public abstract class PermissionEntity {
      * @return option value or empty string if option was not found
      */
     public String getOption(String option) {
-        // @todo Replace empty string with null
-        return this.getOption(option, "", "");
+        return this.getOption(option, null, "");
     }
 
     /**
@@ -246,7 +250,6 @@ public abstract class PermissionEntity {
      * @return option value or empty string if option was not found
      */
     public String getOption(String option, String world) {
-        // @todo Replace empty string with null
         return this.getOption(option, world, "");
     }
 
@@ -462,12 +465,12 @@ public abstract class PermissionEntity {
         this.callEvent(PermissionEntityEvent.Action.PERMISSIONS_CHANGED);
     }
 
-    protected void callEvent(PermissionEntityEvent event) {
+    protected void callEvent(PermissionEntityEvent<ID> event) {
         manager.callEvent(event);
     }
 
     protected void callEvent(PermissionEntityEvent.Action action) {
-        this.callEvent(new PermissionEntityEvent(this, action));
+        this.callEvent(new PermissionEntityEvent<ID>(this, action));
     }
 
     @Override
@@ -483,20 +486,20 @@ public abstract class PermissionEntity {
             return true;
         }
 
-        final PermissionEntity other = (PermissionEntity) obj;
-        return this.name.equals(other.name);
+        final PermissionEntity<?> other = (PermissionEntity<?>) obj;
+        return this.id.equals(other.id);
     }
 
     @Override
     public int hashCode() {
         int hash = 7;
-        hash = 89 * hash + (this.name != null ? this.name.hashCode() : 0);
+        hash = 89 * hash + (this.id != null ? this.id.hashCode() : 0);
         return hash;
     }
 
     @Override
     public String toString() {
-        return this.getClass().getSimpleName() + "(" + this.getName() + ")";
+        return this.getClass().getSimpleName() + "(" + this.getId() + ")";
     }
 
     public String getMatchingExpression(String permission, String world) {

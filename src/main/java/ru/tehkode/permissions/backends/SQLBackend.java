@@ -41,6 +41,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.logging.Logger;
 
 /**
@@ -84,8 +85,8 @@ public class SQLBackend extends PermissionBackend {
     }
 
     @Override
-    public PermissionUser getUser(String name) {
-        return new SQLUser(name, manager, this.sql);
+    public PermissionUser getUser(UUID uuid) {
+        return new SQLUser(uuid, manager, this.sql);
     }
 
     @Override
@@ -125,11 +126,11 @@ public class SQLBackend extends PermissionBackend {
             // Reset default flag
             this.sql.updateQuery("UPDATE `permissions_entity` SET `default` = 0 WHERE `type` = ? AND `default` = 1 LIMIT 1", SQLEntity.Type.GROUP.ordinal());
             // Set default flag
-            this.sql.updateQuery("UPDATE `permissions_entity` SET `default` = 1 WHERE `type` = ? AND `name` = ? LIMIT 1", SQLEntity.Type.GROUP.ordinal(), group.getName());
+            this.sql.updateQuery("UPDATE `permissions_entity` SET `default` = 1 WHERE `type` = ? AND `name` = ? LIMIT 1", SQLEntity.Type.GROUP.ordinal(), group.getId());
         } else {
             this.sql.updateQuery("DELETE FROM `permissions` WHERE `permission` = 'default' AND `world` = ? AND `type` = ?", worldName, SQLEntity.Type.GROUP.ordinal());
             this.sql.updateQuery("INSERT INTO `permissions` (`name`, `permission`, `type`, `world`, `value`) VALUES (?, 'default', ?, ?, 'true')",
-                    group.getName(), SQLEntity.Type.GROUP.ordinal(), worldName);
+                    group.getId(), SQLEntity.Type.GROUP.ordinal(), worldName);
         }
     }
 
@@ -226,11 +227,11 @@ public class SQLBackend extends PermissionBackend {
             // Basic info (Prefix/Suffix)
             String prefix = user.getOwnPrefix();
             String suffix = user.getOwnSuffix();
-            writer.append("INSERT INTO `permissions_entity` ( `name`, `type`, `prefix`, `suffix` ) VALUES ( '" + user.getName() + "', 1, '" + (prefix == null ? "" : prefix) + "','" + (suffix == null ? "" : suffix) + "' );\n");
+            writer.append("INSERT INTO `permissions_entity` ( `name`, `type`, `prefix`, `suffix` ) VALUES ( '" + user.getId() + "', 1, '" + (prefix == null ? "" : prefix) + "','" + (suffix == null ? "" : suffix) + "' );\n");
 
             // Inheritance
             for (String group : user.getGroupsNames()) {
-                writer.append("INSERT INTO `permissions_inheritance` ( `child`, `parent`, `type` ) VALUES ( '" + user.getName() + "', '" + group + "',  1);\n");
+                writer.append("INSERT INTO `permissions_inheritance` ( `child`, `parent`, `type` ) VALUES ( '" + user.getId() + "', '" + group + "',  1);\n");
             }
 
             // Permissions
@@ -242,7 +243,7 @@ public class SQLBackend extends PermissionBackend {
                         world = "";
                     }
 
-                    writer.append("INSERT INTO `permissions` ( `name`, `type`, `permission`, `world`, `value` ) VALUES ('" + user.getName() + "', 1, '" + permission + "', '" + world + "', ''); \n");
+                    writer.append("INSERT INTO `permissions` ( `name`, `type`, `permission`, `world`, `value` ) VALUES ('" + user.getId() + "', 1, '" + permission + "', '" + world + "', ''); \n");
                 }
             }
 
@@ -256,7 +257,7 @@ public class SQLBackend extends PermissionBackend {
                         world = "";
                     }
 
-                    writer.append("INSERT INTO `permissions` ( `name`, `type`, `permission`, `world`, `value` ) VALUES ('" + user.getName() + "', 1, '" + option.getKey() + "', '" + world + "', '" + value + "' );\n");
+                    writer.append("INSERT INTO `permissions` ( `name`, `type`, `permission`, `world`, `value` ) VALUES ('" + user.getId() + "', 1, '" + option.getKey() + "', '" + world + "', '" + value + "' );\n");
                 }
             }
         }
@@ -266,11 +267,11 @@ public class SQLBackend extends PermissionBackend {
         // Groups
         for (PermissionGroup group : this.manager.getGroups()) {
             // Basic info (Prefix/Suffix)
-            writer.append("INSERT INTO `permissions_entity` ( `name`, `type`, `prefix`, `suffix`, `default` ) VALUES ( '" + group.getName() + "', 0, '" + group.getOwnPrefix() + "','" + group.getOwnSuffix() + "', " + (group.equals(defaultGroup) ? "1" : "0") + " );\n");
+            writer.append("INSERT INTO `permissions_entity` ( `name`, `type`, `prefix`, `suffix`, `default` ) VALUES ( '" + group.getId() + "', 0, '" + group.getOwnPrefix() + "','" + group.getOwnSuffix() + "', " + (group.equals(defaultGroup) ? "1" : "0") + " );\n");
 
             // Inheritance
             for (String parent : group.getParentGroupsNames()) {
-                writer.append("INSERT INTO `permissions_inheritance` ( `child`, `parent`, `type` ) VALUES ( '" + group.getName() + "', '" + parent + "',  0);\n");
+                writer.append("INSERT INTO `permissions_inheritance` ( `child`, `parent`, `type` ) VALUES ( '" + group.getId() + "', '" + parent + "',  0);\n");
             }
 
             // Permissions
@@ -282,7 +283,7 @@ public class SQLBackend extends PermissionBackend {
                         world = "";
                     }
 
-                    writer.append("INSERT INTO `permissions` ( `name`, `type`, `permission`, `world`, `value`) VALUES ('" + group.getName() + "', 0, '" + permission + "', '" + world + "', '');\n");
+                    writer.append("INSERT INTO `permissions` ( `name`, `type`, `permission`, `world`, `value`) VALUES ('" + group.getId() + "', 0, '" + permission + "', '" + world + "', '');\n");
                 }
             }
 
@@ -296,7 +297,7 @@ public class SQLBackend extends PermissionBackend {
                         world = "";
                     }
 
-                    writer.append("INSERT INTO `permissions` ( `name`, `type`, `permission`, `world`, `value` ) VALUES ('" + group.getName() + "', 0, '" + option.getKey() + "', '" + world + "', '" + value + "' );\n");
+                    writer.append("INSERT INTO `permissions` ( `name`, `type`, `permission`, `world`, `value` ) VALUES ('" + group.getId() + "', 0, '" + option.getKey() + "', '" + world + "', '" + value + "' );\n");
                 }
             }
         }
