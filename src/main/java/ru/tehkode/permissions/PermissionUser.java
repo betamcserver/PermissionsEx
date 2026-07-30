@@ -326,7 +326,8 @@ public abstract class PermissionUser extends PermissionEntity {
     /**
      * Set parent groups for user
      *
-     * @param groups array of parent group objects
+     * @param parentGroups array of parent group objects
+     * @param worldName world name
      */
     public void setGroups(PermissionGroup[] parentGroups, String worldName) {
         List<String> groups = new LinkedList<String>();
@@ -496,7 +497,8 @@ public abstract class PermissionUser extends PermissionEntity {
     /**
      * Checks if this user is member of specified group or one of its descendant groups
      *
-     * @param group group's name
+     * @param groupName group's name
+     * @param worldName world name
      * @return true on success, false otherwise
      */
     public boolean inGroup(String groupName, String worldName) {
@@ -564,7 +566,7 @@ public abstract class PermissionUser extends PermissionEntity {
      * his rank is lower then user's RankingException will be thrown too.
      * If there is no group to demote the user to RankingException would be thrown
      *
-     * @param promoter Specify null if action performed from console or by plugin
+     * @param demoter Specify null if action performed from console or by plugin
      * @param ladderName
      * @throws RankingException
      */

@@ -182,7 +182,7 @@ public abstract class PermissionEntity {
      * Remove permission in world
      *
      * @param permission Permission to remove
-     * @param world World name to remove permission for
+     * @param worldName World name to remove permission for
      */
     public void removePermission(String permission, String worldName) {
         throw new UnsupportedOperationException("You shouldn't call this method");
@@ -321,8 +321,8 @@ public abstract class PermissionEntity {
      * @param option Option name
      * @param value Value to set, null to remove
      */
-    public void setOption(String permission, String value) {
-        this.setOption(permission, value, "");
+    public void setOption(String option, String value) {
+        this.setOption(option, value, "");
     }
 
     /**
