@@ -5,26 +5,26 @@
 
     <groupId>ru.tehkode</groupId>
     <artifactId>PermissionsEx</artifactId>
-    <version>1.16</version>
+    <version>1.17</version>
     <name>PermissionsEx</name>
 
     <properties>
-        <java.version>8</java.version>
+        <java.version>25</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
     <repositories>
         <repository>
-            <id>jitpack</id>
-            <url>https://jitpack.io/</url>
+            <id>johnymuffin-nexus</id>
+            <url>https://repository.johnymuffin.com/repository/maven-public/</url>
         </repository>
     </repositories>
 
     <dependencies>
         <dependency>
-            <groupId>com.github.BetaMC-Developers</groupId>
-            <artifactId>Tsunami</artifactId>
-            <version>1.0.8</version>
+            <groupId>com.legacyminecraft</groupId>
+            <artifactId>poseidon-api</artifactId>
+            <version>2.0.0-SNAPSHOT</version>
         </dependency>
     </dependencies>
 

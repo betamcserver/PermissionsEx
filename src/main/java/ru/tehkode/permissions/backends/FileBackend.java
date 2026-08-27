@@ -21,6 +21,7 @@ package ru.tehkode.permissions.backends;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.yaml.snakeyaml.DumperOptions;
+import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 import org.yaml.snakeyaml.representer.Representer;
@@ -247,7 +248,7 @@ public class FileBackend extends PermissionBackend {
         options.setIndent(4);
         options.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
 
-        Yaml yaml = new Yaml(new SafeConstructor(), new Representer(), options);
+        Yaml yaml = new Yaml(new SafeConstructor(new LoaderOptions()), new Representer(options), options);
 
         ConfigurationNode root = new ConfigurationNode();
 

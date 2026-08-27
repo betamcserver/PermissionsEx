@@ -61,16 +61,8 @@ public abstract class PermissionUser extends PermissionEntity<UUID> {
 
     @Override
     public String getName() {
-        String name = getOption("name", null, getCachedName());
+        String name = PoseidonUUID.getPlayerUsernameFromUUID(getId());
         return name != null ? name : "Unknown User";
-    }
-
-    private String getCachedName() {
-        String cachedName = PoseidonUUID.getPlayerUsernameFromUUID(getId());
-        if (cachedName != null) {
-            setOption("name", cachedName, null);
-        }
-        return cachedName;
     }
 
     /**
