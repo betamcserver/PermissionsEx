@@ -262,6 +262,30 @@ public abstract class PermissionBackend {
     /**
      * Reload backend (reread permissions file, reconnect to database, etc)
      */
+    public enum UserMigrationResult {
+        MIGRATED, NOT_FOUND, TARGET_EXISTS, FAILED, UNSUPPORTED
+    }
+
+    /**
+     * Moves all data of the user {@code oldId} to the user {@code newId}.
+     * Nothing is changed if data already exists for {@code newId}. File based
+     * backends may require {@link #saveMigratedUsers()} to persist the change.
+     *
+     * @param oldId the user's old UUID
+     * @param newId the user's new UUID
+     * @return the result
+     */
+    public UserMigrationResult migrateUser(UUID oldId, UUID newId) {
+        return UserMigrationResult.UNSUPPORTED;
+    }
+
+    /**
+     * Persists users migrated with {@link #migrateUser(UUID, UUID)}, if the
+     * backend does not do so immediately.
+     */
+    public void saveMigratedUsers() {
+    }
+
     public abstract void reload();
 
     /**

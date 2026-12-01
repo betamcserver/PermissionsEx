@@ -127,6 +127,38 @@ public class FileBackend extends PermissionBackend {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
+    public UserMigrationResult migrateUser(UUID oldId, UUID newId) {
+        Object usersObject = this.permissions.getProperty("users");
+        if (!(usersObject instanceof Map)) {
+            return UserMigrationResult.NOT_FOUND;
+        }
+
+        // User lookups ignore the case of the stored UUID
+        Map<String, Object> users = (Map<String, Object>) usersObject;
+        String oldKey = null;
+        for (String key : users.keySet()) {
+            if (key.equalsIgnoreCase(newId.toString())) {
+                return UserMigrationResult.TARGET_EXISTS;
+            }
+            if (key.equalsIgnoreCase(oldId.toString())) {
+                oldKey = key;
+            }
+        }
+        if (oldKey == null) {
+            return UserMigrationResult.NOT_FOUND;
+        }
+
+        users.put(newId.toString(), users.remove(oldKey));
+        return UserMigrationResult.MIGRATED;
+    }
+
+    @Override
+    public void saveMigratedUsers() {
+        this.permissions.save();
+    }
+
+    @Override
     public PermissionUser getUser(UUID uuid) {
         return new FileUser(uuid, manager, this);
     }

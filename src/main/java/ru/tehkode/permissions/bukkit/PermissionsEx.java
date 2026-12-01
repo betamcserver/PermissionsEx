@@ -101,6 +101,9 @@ public class PermissionsEx extends JavaPlugin {
         this.getServer().getPluginManager().registerEvent(Event.Type.PLAYER_TELEPORT, new PlayerEventsListener(), Priority.Lowest, this);
         this.getServer().getPluginManager().registerEvent(Event.Type.PLAYER_PORTAL, new PlayerEventsListener(), Priority.Lowest, this);
 
+        // Migrate users when their UUID changes
+        this.getServer().getPluginManager().registerEvents(new ProfileMigrationListener(this), this);
+
         //register service
         this.getServer().getServicesManager().register(PermissionManager.class, this.permissionsManager, this, ServicePriority.Normal);
 

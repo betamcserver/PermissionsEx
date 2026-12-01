@@ -85,6 +85,46 @@ public class SQLBackend extends PermissionBackend {
     }
 
     @Override
+    public UserMigrationResult migrateUser(UUID oldId, UUID newId) {
+        int type = SQLEntity.Type.USER.ordinal();
+        try {
+            if (this.countUserRows(newId) > 0) {
+                return UserMigrationResult.TARGET_EXISTS;
+            }
+            if (this.countUserRows(oldId) == 0) {
+                return UserMigrationResult.NOT_FOUND;
+            }
+
+            String newName = newId.toString();
+            String oldName = oldId.toString();
+            this.sql.updateQuery("UPDATE `permissions_entity` SET `name` = ? WHERE `name` = ? AND `type` = ?", newName, oldName, type);
+            this.sql.updateQuery("UPDATE `permissions` SET `name` = ? WHERE `name` = ? AND `type` = ?", newName, oldName, type);
+            this.sql.updateQuery("UPDATE `permissions_inheritance` SET `child` = ? WHERE `child` = ? AND `type` = ?", newName, oldName, type);
+            return UserMigrationResult.MIGRATED;
+        } catch (RuntimeException e) {
+            Logger.getLogger("Minecraft").severe("[PermissionsEx] SQL Error: " + e.getMessage());
+            return UserMigrationResult.FAILED;
+        }
+    }
+
+    // UUIDs are bound as strings: the columns are text, and binding UUID objects is not supported by all drivers
+    private int countUserRows(UUID uuid) {
+        int type = SQLEntity.Type.USER.ordinal();
+        String name = uuid.toString();
+        return this.countRows("SELECT COUNT(*) FROM `permissions_entity` WHERE `name` = ? AND `type` = ?", name, type)
+                + this.countRows("SELECT COUNT(*) FROM `permissions` WHERE `name` = ? AND `type` = ?", name, type)
+                + this.countRows("SELECT COUNT(*) FROM `permissions_inheritance` WHERE `child` = ? AND `type` = ?", name, type);
+    }
+
+    private int countRows(String query, Object... params) {
+        Object count = this.sql.selectQueryOne(query, null, params);
+        if (!(count instanceof Number)) {
+            throw new RuntimeException("Failed to count rows: " + query);
+        }
+        return ((Number) count).intValue();
+    }
+
+    @Override
     public PermissionUser getUser(UUID uuid) {
         return new SQLUser(uuid, manager, this.sql);
     }
